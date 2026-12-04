@@ -1,0 +1,56 @@
+#cloud-config
+package_update: true
+packages:
+  - ca-certificates
+  - curl
+  - gnupg
+  - lsb-release
+  - git
+  - jq
+  - iptables-persistent
+
+runcmd:
+  - |
+    set -euo pipefail
+    # Instala Docker Engine + Docker Compose plugin (ARM64)
+    if ! command -v docker >/dev/null 2>&1; then
+      install -m 0755 -d /etc/apt/keyrings
+      curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+      chmod a+r /etc/apt/keyrings/docker.gpg
+      echo \
+        "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
+        $(. /etc/os-release && echo "$VERSION_CODENAME") stable" > /etc/apt/sources.list.d/docker.list
+      apt-get update
+      apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+      usermod -aG docker ubuntu || true
+    fi
+
+    # Libera portas HTTP/HTTPS no firewall da imagem Ubuntu da OCI
+    for port in 80 443; do
+      if ! iptables -C INPUT -p tcp --dport "$port" -j ACCEPT 2>/dev/null; then
+        iptables -I INPUT 6 -m state --state NEW -p tcp --dport "$port" -j ACCEPT || true
+      fi
+    done
+    netfilter-persistent save || true
+
+    # Aguarda e monta Block Volume paravirtualizado em /data/postgres
+    DEVICE="/dev/oracleoci/oraclevdb"
+    for _ in $(seq 1 30); do
+      if [ -b "$DEVICE" ]; then
+        break
+      fi
+      sleep 2
+    done
+
+    mkdir -p /data/postgres
+    if [ -b "$DEVICE" ]; then
+      if ! blkid "$DEVICE" >/dev/null 2>&1; then
+        mkfs.ext4 -F "$DEVICE"
+      fi
+      UUID="$(blkid -s UUID -o value "$DEVICE")"
+      if ! grep -q "$UUID" /etc/fstab; then
+        echo "UUID=${UUID} /data/postgres ext4 defaults,_netdev,nofail 0 2" >> /etc/fstab
+      fi
+      mount -a
+    fi
+    chmod 700 /data/postgres

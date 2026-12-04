@@ -10,7 +10,23 @@ Este guia descreve como provisionar e publicar o backend do **Compara Food** com
   - **VCN + Security List:** Libere apenas portas `22` (restrita ao seu IP), `80` e `443` (públicas).
   - **Object Storage:** 1 bucket privado para backups criptografados do PostgreSQL (dentro dos 20 GB Always Free).
 
-## 2. Provisionamento da VM ARM64
+## 2. Provisionamento Automatizado (OCI CLI + Terraform em `us-ashburn-1`)
+O repositório inclui a stack Terraform Always Free em [`infra/oci/terraform`](../infra/oci/terraform/main.tf) (VCN, Security List, VM `VM.Standard.A1.Flex` 4 OCPUs / 24 GB RAM com Ubuntu 24.04 ARM64, Block Volume de 100 GB montado via `cloud-init` em `/data/postgres` e bucket privado no Object Storage).
+
+1. Autentique no navegador na sua Home Region (ex.: `us-ashburn-1`):
+   ```bash
+   oci session authenticate --region us-ashburn-1 --profile-name compara-food
+   ```
+2. Copie e preencha `terraform.tfvars` com o `compartment_ocid` (ou `tenancy` OCID exibido em `~/.oci/config`):
+   ```bash
+   cd infra/oci/terraform
+   cp terraform.tfvars.example terraform.tfvars
+   terraform init
+   terraform apply
+   ```
+3. Conecte via SSH usando o output `ssh_command` e siga para a etapa 3 abaixo.
+
+## 3. Provisionamento Manual Alternativo da VM ARM64
 1. Crie uma VM Ubuntu 24.04 LTS (ARM64 / `aarch64`) com shape `VM.Standard.A1.Flex` (4 OCPUs, 24 GB RAM).
 2. Anexe um Block Volume de 100 GB e monte em `/data/postgres`:
    ```bash
