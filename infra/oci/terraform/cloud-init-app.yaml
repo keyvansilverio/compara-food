@@ -1,5 +1,6 @@
 #cloud-config
 package_update: true
+package_upgrade: true
 packages:
   - ca-certificates
   - curl
@@ -8,10 +9,24 @@ packages:
   - git
   - jq
   - iptables-persistent
+  - unattended-upgrades
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-hardening.conf
+    owner: root:root
+    permissions: "0644"
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PubkeyAuthentication yes
+      X11Forwarding no
+      MaxAuthTries 3
 
 runcmd:
   - |
     set -eu
+    systemctl reload ssh || systemctl reload sshd || true
     # Cria swap de 2 GB para build Docker e execução em VM.Standard.E2.1.Micro (1 GB RAM)
     if [ ! -f /swapfile ]; then
       fallocate -l 2G /swapfile

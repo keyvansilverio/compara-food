@@ -87,6 +87,8 @@ class FCMClient:
             raise ValueError("Credenciais de Service Account FCM inválidas ou ausentes.")
 
         token_uri = str(creds.get("token_uri") or self._settings.fcm_token_uri)
+        if not token_uri.startswith("https://"):
+            raise ValueError("token_uri do FCM deve usar HTTPS.")
         issued_at = int(now)
         assertion_payload = {
             "iss": creds["client_email"],

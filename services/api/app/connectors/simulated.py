@@ -3,6 +3,7 @@
 from urllib.parse import urlencode
 
 from app.connectors.base import DeliveryPlatformConnector, PlatformQuoteResult
+from app.core.url_validation import validate_deep_link_url, validate_web_fallback_url
 from app.models.entities import PlatformListing
 
 
@@ -47,6 +48,9 @@ class SimulatedSPConnector(DeliveryPlatformConnector):
         listing: PlatformListing,
         clickout_id: str | None = None,
     ) -> tuple[str, str]:
+        safe_deep_base = validate_deep_link_url(self.platform, listing.deep_link_url)
+        safe_web_base = validate_web_fallback_url(self.platform, listing.web_fallback_url)
+
         params = {
             "utm_source": "comparafood",
             "utm_medium": "aggregator",
@@ -55,11 +59,11 @@ class SimulatedSPConnector(DeliveryPlatformConnector):
         if clickout_id:
             params["clickout_id"] = clickout_id
         qs = urlencode(params)
-        sep_deep = "&" if "?" in listing.deep_link_url else "?"
-        sep_web = "&" if "?" in listing.web_fallback_url else "?"
+        sep_deep = "&" if "?" in safe_deep_base else "?"
+        sep_web = "&" if "?" in safe_web_base else "?"
         return (
-            f"{listing.deep_link_url}{sep_deep}{qs}",
-            f"{listing.web_fallback_url}{sep_web}{qs}",
+            validate_deep_link_url(self.platform, f"{safe_deep_base}{sep_deep}{qs}"),
+            validate_web_fallback_url(self.platform, f"{safe_web_base}{sep_web}{qs}"),
         )
 
     async def health_check(self) -> bool:

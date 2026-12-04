@@ -1,20 +1,29 @@
 """Schemas do simulador de carrinho multi-itens entre as três plataformas."""
 
-from pydantic import BaseModel, Field
+import math
+
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.search import PlatformName
 
 
 class CartItemInput(BaseModel):
-    canonical_item_id: str
+    canonical_item_id: str = Field(min_length=1, max_length=64)
     quantity: int = Field(ge=1, le=50)
 
 
 class CartCompareRequest(BaseModel):
-    canonical_restaurant_id: str
-    latitude: float
-    longitude: float
+    canonical_restaurant_id: str = Field(min_length=1, max_length=64)
+    latitude: float = Field(ge=-90.0, le=90.0)
+    longitude: float = Field(ge=-180.0, le=180.0)
     items: list[CartItemInput] = Field(min_length=1, max_length=40)
+
+    @field_validator("latitude", "longitude")
+    @classmethod
+    def check_finite_coord(cls, v: float) -> float:
+        if not math.isfinite(v):
+            raise ValueError("Coordenada inválida.")
+        return v
 
 
 class CartPlatformBreakdownDTO(BaseModel):

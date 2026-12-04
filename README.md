@@ -59,12 +59,15 @@ flowchart TB
 
 ## Estrutura do Projeto
 
-- [`apps/mobile`](apps/mobile): App Flutter (*feature-first*, Riverpod, GoRouter, Dio, UI inspirada no Toastr, deep links e `6` testes automatizados).
-- [`services/api`](services/api): Backend FastAPI (Python 3.12), SQLAlchemy 2.0 + Alembic, conectores modulares (`SimulatedSPConnector` com seed realista de SP), cliente FCM HTTP v1, worker de alertas e `10` testes pytest.
+- [`apps/mobile`](apps/mobile): App Flutter (*feature-first*, Riverpod, GoRouter, Dio, `FlutterSecureStorage`, UI inspirada no Toastr, deep links com allowlist e `18` testes automatizados).
+- [`services/api`](services/api): Backend FastAPI (Python 3.12), SQLAlchemy 2.0 + Alembic, conectores modulares (`SimulatedSPConnector` com seed realista de SP), cliente FCM HTTP v1, worker de alertas, hardening OWASP API Top 10 e `22` testes pytest.
 - [`infra/docker`](infra/docker) e [`infra/compose`](infra/compose): Dockerfiles multi-arch (`linux/arm64` / `linux/amd64`), PostGIS nativo, Caddy HTTPS e composes para dev (`docker-compose.yml`), VM única OCI (`docker-compose.oci.yml`) e topologia Dual Micro (`docker-compose.oci-data.yml` + `docker-compose.oci-app.yml`).
 - [`infra/oci`](infra/oci): Scripts operacionais (`bootstrap-vm.sh`, `backup-postgres.sh`, `smoke-test.sh`) e stack Terraform em [`infra/oci/terraform`](infra/oci/terraform).
+- [`scripts/security-audit.sh`](scripts/security-audit.sh): Rotina consolidada de segurança contínua (`ruff`, `bandit`, `pip-audit`, `pytest`, `flutter analyze`, `flutter test`, checks OWASP MASVS, higiene Git, `checkov` e `trivy`).
 - [`docs/compara-food-spec.md`](docs/compara-food-spec.md): Especificação técnica e de produto completa.
 - [`docs/oci-always-free-deploy.md`](docs/oci-always-free-deploy.md): Guia passo a passo de provisionamento e deploy na OCI Always Free.
+- [`docs/security-report.md`](docs/security-report.md): Relatório executivo de segurança (modelo STRIDE, OWASP API Top 10, OWASP MASVS, Checkov, Trivy, Bandit e checklist pré-produção).
+- [`docs/architecture-review.md`](docs/architecture-review.md): Revisão de arquitetura e design aplicada ao backend, mobile e OCI.
 
 ---
 
@@ -77,15 +80,22 @@ docker compose -f infra/compose/docker-compose.yml up --build
 ```
 A API estará disponível em `http://localhost:8000` (Swagger em `http://localhost:8000/docs`).
 
-### 2. Rodar Backend, Lint e Testes sem Docker (Python 3.12+)
+### 2. Rodar Backend, Lint, Segurança e Testes sem Docker (Python 3.12+)
 ```bash
 cd services/api
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 ruff check app tests alembic
+bandit -r app -ll
+pip-audit
 pytest -v
 uvicorn app.main:app --reload
+```
+
+### 3. Rodar Auditoria de Segurança Consolidada
+```bash
+./scripts/security-audit.sh
 ```
 
 ### 3. Rodar App Flutter, Análise e Testes

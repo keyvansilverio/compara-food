@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Backup diário do PostgreSQL (Compara Food) com upload opcional para OCI Object Storage
 set -euo pipefail
+umask 077
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 COMPOSE_FILE="${COMPOSE_FILE:-${ROOT_DIR}/infra/compose/docker-compose.oci.yml}"
@@ -18,6 +19,7 @@ POSTGRES_USER="${POSTGRES_USER:-comparafood}"
 POSTGRES_DB="${POSTGRES_DB:-comparafood}"
 TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "${BACKUP_DIR}"
+chmod 700 "${BACKUP_DIR}"
 
 RAW_FILE="${BACKUP_DIR}/comparafood_${TIMESTAMP}.sql.gz"
 TARGET_FILE="${RAW_FILE}"

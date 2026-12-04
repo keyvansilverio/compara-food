@@ -2,8 +2,17 @@
 # Dimensionada para 1 VM VM.Standard.A1.Flex (ARM64, 2-4 OCPUs, 12-24 GB RAM)
 services:
   caddy:
-    image: caddy:2-alpine
+    image: caddy:2.11.9-alpine
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=32m
     ports:
       - "80:80"
       - "443:443"
@@ -16,9 +25,16 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:2019/config/"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     deploy:
       resources:
         limits:
+          cpus: "0.50"
           memory: 256M
 
   postgis:
@@ -26,6 +42,14 @@ services:
       context: ../..
       dockerfile: infra/docker/postgis.Dockerfile
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /var/run/postgresql:rw,noexec,nosuid,mode=1777,size=32m
+      - /tmp:rw,noexec,nosuid,mode=1777,size=64m
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -42,11 +66,23 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "1.50"
           memory: 4G
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - CHOWN
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=32m
     command: redis-server --appendonly yes --maxmemory 1G --maxmemory-policy allkeys-lru
     volumes:
       - redis_data:/data
@@ -58,6 +94,7 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "0.50"
           memory: 1280M
 
   api:
@@ -65,6 +102,13 @@ services:
       context: ../..
       dockerfile: infra/docker/api.Dockerfile
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=64m
     env_file:
       - ../../.env
     environment:
@@ -87,6 +131,7 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "1.50"
           memory: 2G
 
   worker:
@@ -94,6 +139,13 @@ services:
       context: ../..
       dockerfile: infra/docker/api.Dockerfile
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=32m
     env_file:
       - ../../.env
     environment:
@@ -109,10 +161,17 @@ services:
         condition: service_healthy
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import pathlib; assert 'alerts_worker' in pathlib.Path('/proc/1/cmdline').read_text()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     command: ["python", "-m", "app.worker.alerts_worker"]
     deploy:
       resources:
         limits:
+          cpus: "0.50"
           memory: 1G
 
 volumes:

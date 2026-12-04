@@ -3,12 +3,20 @@ services:
     build:
       context: ../..
       dockerfile: infra/docker/postgis.Dockerfile
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /var/run/postgresql:rw,noexec,nosuid,mode=1777,size=32m
+      - /tmp:rw,noexec,nosuid,mode=1777,size=64m
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-comparafood}
       POSTGRES_USER: ${POSTGRES_USER:-comparafood}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-comparafood_dev_pass}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:
@@ -16,11 +24,27 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - CHOWN
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=32m
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
     volumes:
       - redis_data:/data
@@ -29,18 +53,30 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 384M
 
   api:
     build:
       context: ../..
       dockerfile: infra/docker/api.Dockerfile
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=64m
     env_file:
       - ../../.env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-comparafood}:${POSTGRES_PASSWORD:-comparafood_dev_pass}@postgis:5432/${POSTGRES_DB:-comparafood}
       REDIS_URL: redis://redis:6379/0
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       postgis:
         condition: service_healthy
@@ -54,11 +90,23 @@ services:
       start_period: 15s
     command: >
       sh -c "alembic upgrade head && python -m app.seed.run_seed && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
 
   worker:
     build:
       context: ../..
       dockerfile: infra/docker/api.Dockerfile
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=32m
     env_file:
       - ../../.env
     environment:
@@ -71,7 +119,18 @@ services:
         condition: service_healthy
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import pathlib; assert 'alerts_worker' in pathlib.Path('/proc/1/cmdline').read_text()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     command: ["python", "-m", "app.worker.alerts_worker"]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
 
 volumes:
   pg_data:

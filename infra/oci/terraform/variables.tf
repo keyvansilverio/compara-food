@@ -81,7 +81,7 @@ variable "ssh_public_key_path" {
 }
 
 variable "ssh_allowed_cidr" {
-  description = "Bloco CIDR permitido para acesso SSH (recomenda-se restringir ao seu IP público /32)"
+  description = "Bloco CIDR permitido para acesso SSH (substitua pelo seu IP público /32 no terraform.tfvars)"
   type        = string
-  default     = "0.0.0.0/0"
+  default     = "203.0.113.0/32"
 }

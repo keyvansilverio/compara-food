@@ -35,13 +35,21 @@
 		<string>keeta</string>
 		<string>https</string>
 	</array>
-	<!-- Temporário para desenvolvimento local/OCI via IP HTTP (129.80.133.67); remover NSAllowsArbitraryLoads antes de publicar na App Store com domínio HTTPS. -->
+	<!-- Em desenvolvimento/homologação, permite HTTP apenas para rede local e IP da VM OCI (129.80.133.67); remover NSExceptionDomains antes da App Store com HTTPS. -->
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>129.80.133.67</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<false/>
+			</dict>
+		</dict>
 	</dict>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

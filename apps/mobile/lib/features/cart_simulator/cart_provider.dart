@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/api_client.dart';
 import '../../core/models.dart';
+import '../../core/repositories/compara_repository.dart';
 import '../location/location_provider.dart';
 
 class CartLine {
@@ -89,20 +89,12 @@ final cartComparisonProvider = FutureProvider<CartComparisonResult?>((ref) async
   final cart = ref.watch(cartProvider);
   if (cart.restaurantId == null || cart.lines.isEmpty) return null;
 
-  final api = ref.watch(apiClientProvider);
+  final repo = ref.watch(comparaRepositoryProvider);
   final location = ref.watch(locationProvider);
-  await api.ensureGuestSession();
-
-  final res = await api.dio.post<Map<String, dynamic>>(
-    '/v1/cart/compare',
-    data: {
-      'canonical_restaurant_id': cart.restaurantId,
-      'latitude': location.latitude,
-      'longitude': location.longitude,
-      'items': cart.lines
-          .map((l) => {'canonical_item_id': l.canonicalItemId, 'quantity': l.quantity})
-          .toList(),
-    },
+  return repo.compareCart(
+    canonicalRestaurantId: cart.restaurantId!,
+    latitude: location.latitude,
+    longitude: location.longitude,
+    lines: cart.lines,
   );
-  return CartComparisonResult.fromJson(res.data!);
 });

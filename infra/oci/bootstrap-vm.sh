@@ -30,9 +30,9 @@ else
   echo "Docker já instalado: $(docker --version)"
 fi
 
-echo "==> Preparando diretório de dados PostgreSQL (/data/postgres)..."
-sudo mkdir -p /data/postgres
-sudo chmod 700 /data/postgres
+echo "==> Preparando diretórios de dados e backups (/data/postgres, /data/backups)..."
+sudo mkdir -p /data/postgres /data/backups
+sudo chmod 700 /data/postgres /data/backups
 
 echo "==> Liberando portas HTTP/HTTPS (80/443) no firewall da VM..."
 if command -v ufw >/dev/null 2>&1 && sudo ufw status | grep -q "Status: active"; then

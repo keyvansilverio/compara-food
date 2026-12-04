@@ -6,7 +6,13 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import ActorContext, get_required_actor
 from app.core.database import get_db
-from app.models.entities import CanonicalRestaurant, Favorite, PriceAlert, SearchHistory
+from app.models.entities import (
+    CanonicalMenuItem,
+    CanonicalRestaurant,
+    Favorite,
+    PriceAlert,
+    SearchHistory,
+)
 from app.schemas.engagement import (
     FavoriteCreateRequest,
     FavoriteItemDTO,
@@ -51,11 +57,12 @@ def add_favorite(
     db: Session = Depends(get_db),
 ) -> FavoriteItemDTO:
     rest = db.get(CanonicalRestaurant, payload.canonical_restaurant_id)
-    if rest is None:
+    if rest is None or not rest.is_active:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Restaurante não encontrado.")
 
     existing = db.scalar(
         select(Favorite).where(
+            Favorite.owner_type == actor.owner_type,
             Favorite.owner_id == actor.owner_id,
             Favorite.canonical_restaurant_id == rest.id,
         )
@@ -167,8 +174,21 @@ def create_alert(
     db: Session = Depends(get_db),
 ) -> PriceAlertDTO:
     rest = db.get(CanonicalRestaurant, payload.canonical_restaurant_id)
-    if rest is None:
+    if rest is None or not rest.is_active:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Restaurante não encontrado.")
+
+    if payload.canonical_menu_item_id is not None:
+        item = db.scalar(
+            select(CanonicalMenuItem).where(
+                CanonicalMenuItem.id == payload.canonical_menu_item_id,
+                CanonicalMenuItem.canonical_restaurant_id == rest.id,
+            )
+        )
+        if item is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Item do cardápio não encontrado para este restaurante.",
+            )
 
     alert = PriceAlert(
         owner_type=actor.owner_type,
@@ -241,11 +261,14 @@ def delete_alert(
     actor: ActorContext = Depends(get_required_actor),
     db: Session = Depends(get_db),
 ) -> None:
-    db.execute(
-        delete(PriceAlert).where(
+    alert = db.scalar(
+        select(PriceAlert).where(
             PriceAlert.id == alert_id,
             PriceAlert.owner_type == actor.owner_type,
             PriceAlert.owner_id == actor.owner_id,
         )
     )
+    if alert is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alerta não encontrado.")
+    db.delete(alert)
     db.commit()

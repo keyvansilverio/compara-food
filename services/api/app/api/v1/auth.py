@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import ActorContext, get_required_actor
 from app.core.database import get_db
-from app.core.security import create_access_token, hash_password, verify_password
+from app.core.security import DUMMY_PASSWORD_HASH, create_access_token, hash_password, verify_password
 from app.models.entities import (
     ClickoutEvent,
     Favorite,
@@ -32,7 +32,7 @@ def create_or_resume_guest_session(
     payload: GuestAuthRequest,
     db: Session = Depends(get_db),
 ) -> AuthTokenResponse:
-    """Cria ou retoma sessão anônima vinculada ao dispositivo."""
+    """Cria ou retoma sessão anônima vinculada ao dispositivo (sem emitir token de conta)."""
     device = db.scalar(
         select(GuestDevice).where(GuestDevice.device_fingerprint == payload.device_fingerprint)
     )
@@ -45,18 +45,16 @@ def create_or_resume_guest_session(
         db.add(device)
         db.commit()
         db.refresh(device)
-    elif payload.push_token and device.push_token != payload.push_token:
-        device.push_token = payload.push_token
-        db.commit()
-
-    if device.user_id:
-        token = create_access_token(device.user_id, "user")
-        return AuthTokenResponse(
-            access_token=token,
-            owner_type="user",
-            owner_id=device.user_id,
-            is_guest=False,
-        )
+    else:
+        # Nunca emitir token de usuário via /auth/guest para evitar takeover por fingerprint
+        if device.user_id is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Este dispositivo já está vinculado a uma conta. Faça login com e-mail e senha.",
+            )
+        if payload.push_token and device.push_token != payload.push_token:
+            device.push_token = payload.push_token
+            db.commit()
 
     token = create_access_token(device.id, "guest")
     return AuthTokenResponse(
@@ -73,14 +71,14 @@ def upgrade_guest_to_user(
     actor: ActorContext = Depends(get_required_actor),
     db: Session = Depends(get_db),
 ) -> AuthTokenResponse:
-    """Converte sessão guest em conta sincronizada, migrando endereços, favoritos e alertas."""
+    """Converte sessão guest em conta sincronizada, migrando dados do dispositivo."""
     if not actor.is_guest:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="A sessão atual já pertence a uma conta autenticada.",
         )
 
-    existing = db.scalar(select(User).where(User.email == payload.email.lower().strip()))
+    existing = db.scalar(select(User).where(User.email == payload.email))
     if existing is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -88,7 +86,7 @@ def upgrade_guest_to_user(
         )
 
     user = User(
-        email=payload.email.lower().strip(),
+        email=payload.email,
         name=payload.name,
         password_hash=hash_password(payload.password),
     )
@@ -99,8 +97,8 @@ def upgrade_guest_to_user(
     if device is not None:
         device.user_id = user.id
 
-    # Migra dados do dispositivo guest para a conta
-    for model in (UserAddress, Favorite, SearchHistory, PriceAlert):
+    # Migra todos os dados do dispositivo guest para a conta (incluindo clickouts p/ LGPD)
+    for model in (UserAddress, Favorite, SearchHistory, PriceAlert, ClickoutEvent):
         db.execute(
             update(model)
             .where(model.owner_type == "guest", model.owner_id == actor.owner_id)
@@ -119,9 +117,15 @@ def upgrade_guest_to_user(
 
 @router.post("/login", response_model=AuthTokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> AuthTokenResponse:
-    """Autentica conta existente e vincula dispositivo atual se informado."""
-    user = db.scalar(select(User).where(User.email == payload.email.lower().strip()))
-    if user is None or not verify_password(payload.password, user.password_hash):
+    """Autentica conta existente e vincula dispositivo atual se permitido."""
+    user = db.scalar(select(User).where(User.email == payload.email))
+    if user is None:
+        verify_password(payload.password, DUMMY_PASSWORD_HASH)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="E-mail ou senha inválidos.",
+        )
+    if not verify_password(payload.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="E-mail ou senha inválidos.",
@@ -138,11 +142,18 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> AuthTokenResp
                 push_token=payload.push_token,
             )
             db.add(device)
+            db.commit()
         else:
-            device.user_id = user.id
+            if device.user_id is not None and device.user_id != user.id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Este dispositivo já pertence a outra conta.",
+                )
+            if device.user_id is None:
+                device.user_id = user.id
             if payload.push_token:
                 device.push_token = payload.push_token
-        db.commit()
+            db.commit()
 
     token = create_access_token(user.id, "user")
     return AuthTokenResponse(
@@ -184,7 +195,11 @@ def register_push_token(
             )
             db.add(device)
         else:
-            device.user_id = actor.owner_id
+            if device.user_id != actor.owner_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Dispositivo não pertence à conta autenticada.",
+                )
             device.push_token = payload.push_token
             if payload.platform:
                 device.platform = payload.platform
@@ -212,8 +227,9 @@ def delete_current_account(
     actor: ActorContext = Depends(get_required_actor),
     db: Session = Depends(get_db),
 ) -> None:
-    """Remove dados pessoais e sessão/conta atual (conformidade LGPD e lojas)."""
-    for model in (UserAddress, Favorite, SearchHistory, PriceAlert, ClickoutEvent):
+    """Remove todos os dados pessoais e sessão/conta atual (conformidade LGPD)."""
+    models = (UserAddress, Favorite, SearchHistory, PriceAlert, ClickoutEvent)
+    for model in models:
         db.execute(
             delete(model).where(model.owner_type == actor.owner_type, model.owner_id == actor.owner_id)
         )
@@ -221,6 +237,17 @@ def delete_current_account(
     if actor.is_guest:
         db.execute(delete(GuestDevice).where(GuestDevice.id == actor.owner_id))
     else:
+        linked_device_ids = db.scalars(
+            select(GuestDevice.id).where(GuestDevice.user_id == actor.owner_id)
+        ).all()
+        if linked_device_ids:
+            for model in models:
+                db.execute(
+                    delete(model).where(
+                        model.owner_type == "guest",
+                        model.owner_id.in_(linked_device_ids),
+                    )
+                )
         db.execute(delete(GuestDevice).where(GuestDevice.user_id == actor.owner_id))
         db.execute(delete(User).where(User.id == actor.owner_id))
 

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/api_client.dart';
 import '../../core/models.dart';
+import '../../core/repositories/compara_repository.dart';
 
 const _defaultPaulista = SpLocation(
   label: 'Av. Paulista',
@@ -13,21 +13,12 @@ const _defaultPaulista = SpLocation(
 );
 
 class LocationNotifier extends StateNotifier<SpLocation> {
-  LocationNotifier(this._api) : super(_defaultPaulista);
+  LocationNotifier(this._repo) : super(_defaultPaulista);
 
-  final ComparaApiClient _api;
+  final ComparaRepository _repo;
 
   Future<void> resolveAddress({String? cep, String? query}) async {
-    await _api.ensureGuestSession();
-    final res = await _api.dio.post<Map<String, dynamic>>(
-      '/v1/addresses/resolve',
-      data: {
-        if (cep != null && cep.isNotEmpty) 'cep': cep,
-        if (query != null && query.isNotEmpty) 'query': query,
-        'label': query ?? cep ?? 'São Paulo',
-      },
-    );
-    state = SpLocation.fromJson(res.data!);
+    state = await _repo.resolveAddress(cep: cep, query: query);
   }
 
   void setPreset(SpLocation preset) {
@@ -36,17 +27,13 @@ class LocationNotifier extends StateNotifier<SpLocation> {
 }
 
 final locationProvider = StateNotifierProvider<LocationNotifier, SpLocation>((ref) {
-  return LocationNotifier(ref.watch(apiClientProvider));
+  return LocationNotifier(ref.watch(comparaRepositoryProvider));
 });
 
 final savedAddressesProvider = FutureProvider<List<SpLocation>>((ref) async {
-  final api = ref.watch(apiClientProvider);
+  final repo = ref.watch(comparaRepositoryProvider);
   try {
-    await api.ensureGuestSession();
-    final res = await api.dio.get<List<dynamic>>('/v1/addresses');
-    return (res.data ?? [])
-        .map((e) => SpLocation.fromJson(e as Map<String, dynamic>))
-        .toList();
+    return await repo.fetchSavedAddresses();
   } catch (_) {
     return const [];
   }

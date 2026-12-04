@@ -1,5 +1,6 @@
 #cloud-config
 package_update: true
+package_upgrade: true
 packages:
   - ca-certificates
   - curl
@@ -8,10 +9,24 @@ packages:
   - git
   - jq
   - iptables-persistent
+  - unattended-upgrades
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-hardening.conf
+    owner: root:root
+    permissions: "0644"
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PubkeyAuthentication yes
+      X11Forwarding no
+      MaxAuthTries 3
 
 runcmd:
   - |
     set -eu
+    systemctl reload ssh || systemctl reload sshd || true
     # Cria swap de 2 GB para estabilidade em VM.Standard.E2.1.Micro (1 GB RAM)
     if [ ! -f /swapfile ]; then
       fallocate -l 2G /swapfile
@@ -43,6 +58,7 @@ runcmd:
     netfilter-persistent save || true
 
     # Diretório persistente do PostgreSQL no Boot Volume de 100 GB (UID 999 = postgres no container)
-    mkdir -p /data/postgres
+    mkdir -p /data/postgres /data/backups
     chown 999:999 /data/postgres
     chmod 700 /data/postgres
+    chmod 700 /data/backups

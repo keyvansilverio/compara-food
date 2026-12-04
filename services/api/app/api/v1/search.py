@@ -1,5 +1,7 @@
 """Rotas de busca unificada e detalhamento comparativo de restaurantes."""
 
+import math
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -28,7 +30,7 @@ async def search_delivery_offers(
     registry: ConnectorRegistry = Depends(get_connector_registry),
 ) -> SearchResponse:
     """Busca unificada nas plataformas iFood, 99 Food e Keeta em São Paulo."""
-    if not is_within_sao_paulo(lat, lng):
+    if not (math.isfinite(lat) and math.isfinite(lng)) or not is_within_sao_paulo(lat, lng):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Coordenadas fora da área de cobertura em São Paulo.",
@@ -39,7 +41,7 @@ async def search_delivery_offers(
             SearchHistory(
                 owner_type=actor.owner_type,
                 owner_id=actor.owner_id,
-                query_text=q.strip(),
+                query_text=q.strip()[:120],
             )
         )
         db.commit()
@@ -60,12 +62,18 @@ async def search_delivery_offers(
 @router.get("/restaurants/{canonical_id}", response_model=RestaurantDetailResponse)
 async def restaurant_detail(
     canonical_id: str,
-    lat: float = Query(default=-23.5632),
-    lng: float = Query(default=-46.6542),
+    lat: float = Query(default=-23.5632, ge=-90.0, le=90.0),
+    lng: float = Query(default=-46.6542, ge=-180.0, le=180.0),
     db: Session = Depends(get_db),
     registry: ConnectorRegistry = Depends(get_connector_registry),
 ) -> RestaurantDetailResponse:
     """Retorna cardápio unificado com comparação de preço por item nas 3 plataformas."""
+    if not (math.isfinite(lat) and math.isfinite(lng)):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Coordenadas inválidas.",
+        )
+
     detail = await get_restaurant_detail(
         db=db,
         registry=registry,

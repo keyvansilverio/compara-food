@@ -1,9 +1,9 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/api_client.dart';
+import '../../core/formatters.dart';
 import '../../core/theme.dart';
 
 Future<bool?> showAccountSheet(BuildContext context, WidgetRef ref) {
@@ -40,11 +40,13 @@ class _AccountSheetBodyState extends ConsumerState<_AccountSheetBody> {
   }
 
   Future<void> _loadStatus() async {
-    final prefs = await SharedPreferences.getInstance();
+    final api = ref.read(apiClientProvider);
+    final registered = await api.isRegisteredUser();
+    final email = await api.savedEmail();
     if (!mounted) return;
     setState(() {
-      _isRegistered = prefs.getBool('is_registered_user') ?? false;
-      _savedEmail = prefs.getString('user_email');
+      _isRegistered = registered;
+      _savedEmail = email;
     });
   }
 
@@ -59,12 +61,12 @@ class _AccountSheetBodyState extends ConsumerState<_AccountSheetBody> {
   Future<void> _submitAuth() async {
     final email = _emailCtrl.text.trim();
     final password = _passCtrl.text;
-    if (email.length < 5 || !email.contains('@')) {
+    if (email.length < 5 || !email.contains('@') || !email.contains('.')) {
       setState(() => _error = 'Informe um e-mail válido.');
       return;
     }
-    if (password.length < 6) {
-      setState(() => _error = 'A senha deve ter pelo menos 6 caracteres.');
+    if (password.length < 8) {
+      setState(() => _error = 'A senha deve ter pelo menos 8 caracteres.');
       return;
     }
 
@@ -98,7 +100,10 @@ class _AccountSheetBodyState extends ConsumerState<_AccountSheetBody> {
         setState(() {
           _error = _isLoginMode
               ? 'E-mail ou senha inválidos.'
-              : 'Não foi possível criar a conta. Verifique os dados.';
+              : formatApiError(
+                  err,
+                  fallback: 'Não foi possível criar a conta. Verifique os dados.',
+                );
         });
       }
     } finally {
@@ -143,7 +148,12 @@ class _AccountSheetBodyState extends ConsumerState<_AccountSheetBody> {
       }
     } catch (err) {
       if (mounted) {
-        setState(() => _error = 'Erro ao excluir dados: $err');
+        setState(() {
+          _error = formatApiError(
+            err,
+            fallback: 'Não foi possível excluir seus dados agora. Tente novamente.',
+          );
+        });
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -223,7 +233,7 @@ class _AccountSheetBodyState extends ConsumerState<_AccountSheetBody> {
                 controller: _passCtrl,
                 obscureText: true,
                 decoration: const InputDecoration(
-                  labelText: 'Senha (mínimo 6 caracteres)',
+                  labelText: 'Senha (mínimo 8 caracteres)',
                   prefixIcon: Icon(Icons.lock_outline),
                 ),
               ),

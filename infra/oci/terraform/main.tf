@@ -59,17 +59,176 @@ resource "oci_core_security_list" "public" {
   vcn_id         = oci_core_vcn.main.id
   display_name   = "${var.project_name}-public-sl"
 
+  # Egress stateful restrito aos destinos/portas necessários (sem protocol = "all" irrestrito)
   egress_security_rules {
     destination = "0.0.0.0/0"
-    protocol    = "all"
+    protocol    = "6"
     stateless   = false
+    description = "Outbound HTTPS (ACME, Docker/APT, OCI Object Storage, FCM push)"
+    tcp_options {
+      min = 443
+      max = 443
+    }
+  }
+
+  egress_security_rules {
+    destination = "0.0.0.0/0"
+    protocol    = "6"
+    stateless   = false
+    description = "Outbound HTTP (APT/OCSP/ACME HTTP-01)"
+    tcp_options {
+      min = 80
+      max = 80
+    }
+  }
+
+  egress_security_rules {
+    destination = "0.0.0.0/0"
+    protocol    = "17"
+    stateless   = false
+    description = "Outbound DNS (UDP)"
+    udp_options {
+      min = 53
+      max = 53
+    }
+  }
+
+  egress_security_rules {
+    destination = "0.0.0.0/0"
+    protocol    = "6"
+    stateless   = false
+    description = "Outbound DNS (TCP)"
+    tcp_options {
+      min = 53
+      max = 53
+    }
+  }
+
+  egress_security_rules {
+    destination = "0.0.0.0/0"
+    protocol    = "17"
+    stateless   = false
+    description = "Outbound NTP time sync"
+    udp_options {
+      min = 123
+      max = 123
+    }
+  }
+
+  egress_security_rules {
+    destination = "10.0.1.0/24"
+    protocol    = "6"
+    stateless   = false
+    description = "Internal PostgreSQL egress within VCN subnet"
+    tcp_options {
+      min = 5432
+      max = 5432
+    }
+  }
+
+  egress_security_rules {
+    destination = "10.0.1.0/24"
+    protocol    = "6"
+    stateless   = false
+    description = "Internal Redis egress within VCN subnet"
+    tcp_options {
+      min = 6379
+      max = 6379
+    }
+  }
+
+  # Egress stateless para tráfego de retorno das regras ingress stateless
+  egress_security_rules {
+    destination = var.ssh_allowed_cidr
+    protocol    = "6"
+    stateless   = true
+    description = "Stateless return traffic for SSH"
+    tcp_options {
+      min = 1024
+      max = 65535
+      source_port_range {
+        min = 22
+        max = 22
+      }
+    }
+  }
+
+  egress_security_rules {
+    destination = "0.0.0.0/0"
+    protocol    = "6"
+    stateless   = true
+    description = "Stateless return traffic for HTTP"
+    tcp_options {
+      min = 1024
+      max = 65535
+      source_port_range {
+        min = 80
+        max = 80
+      }
+    }
+  }
+
+  egress_security_rules {
+    destination = "0.0.0.0/0"
+    protocol    = "6"
+    stateless   = true
+    description = "Stateless return traffic for HTTPS"
+    tcp_options {
+      min = 1024
+      max = 65535
+      source_port_range {
+        min = 443
+        max = 443
+      }
+    }
+  }
+
+  egress_security_rules {
+    destination = "10.0.1.0/24"
+    protocol    = "6"
+    stateless   = true
+    description = "Stateless return traffic for internal PostgreSQL"
+    tcp_options {
+      min = 1024
+      max = 65535
+      source_port_range {
+        min = 5432
+        max = 5432
+      }
+    }
+  }
+
+  egress_security_rules {
+    destination = "10.0.1.0/24"
+    protocol    = "6"
+    stateless   = true
+    description = "Stateless return traffic for internal Redis"
+    tcp_options {
+      min = 1024
+      max = 65535
+      source_port_range {
+        min = 6379
+        max = 6379
+      }
+    }
+  }
+
+  egress_security_rules {
+    destination = "0.0.0.0/0"
+    protocol    = "1"
+    stateless   = true
+    description = "ICMP Path MTU discovery egress"
+    icmp_options {
+      type = 3
+      code = 4
+    }
   }
 
   ingress_security_rules {
     protocol    = "6"
     source      = var.ssh_allowed_cidr
-    stateless   = false
-    description = "SSH access"
+    stateless   = true
+    description = "SSH access (restricted CIDR)"
     tcp_options {
       min = 22
       max = 22
@@ -79,7 +238,7 @@ resource "oci_core_security_list" "public" {
   ingress_security_rules {
     protocol    = "6"
     source      = "0.0.0.0/0"
-    stateless   = false
+    stateless   = true
     description = "HTTP (Caddy ACME)"
     tcp_options {
       min = 80
@@ -90,7 +249,7 @@ resource "oci_core_security_list" "public" {
   ingress_security_rules {
     protocol    = "6"
     source      = "0.0.0.0/0"
-    stateless   = false
+    stateless   = true
     description = "HTTPS API"
     tcp_options {
       min = 443
@@ -101,7 +260,7 @@ resource "oci_core_security_list" "public" {
   ingress_security_rules {
     protocol    = "6"
     source      = "10.0.1.0/24"
-    stateless   = false
+    stateless   = true
     description = "Internal PostgreSQL between VMs in subnet"
     tcp_options {
       min = 5432
@@ -112,7 +271,7 @@ resource "oci_core_security_list" "public" {
   ingress_security_rules {
     protocol    = "6"
     source      = "10.0.1.0/24"
-    stateless   = false
+    stateless   = true
     description = "Internal Redis between VMs in subnet"
     tcp_options {
       min = 6379
@@ -123,7 +282,7 @@ resource "oci_core_security_list" "public" {
   ingress_security_rules {
     protocol    = "1"
     source      = "0.0.0.0/0"
-    stateless   = false
+    stateless   = true
     description = "ICMP Path MTU discovery"
     icmp_options {
       type = 3
@@ -163,6 +322,14 @@ resource "oci_core_instance" "data_micro" {
     boot_volume_size_in_gbs = var.data_boot_volume_size_in_gbs
   }
 
+  launch_options {
+    is_pv_encryption_in_transit_enabled = true
+  }
+
+  instance_options {
+    are_legacy_imds_endpoints_disabled = true
+  }
+
   metadata = {
     ssh_authorized_keys = trimspace(file(pathexpand(var.ssh_public_key_path)))
     user_data           = base64encode(file("${path.module}/cloud-init-data.yaml"))
@@ -188,6 +355,14 @@ resource "oci_core_instance" "app_micro" {
     source_type             = "image"
     source_id               = data.oci_core_images.ubuntu_amd64.images[0].id
     boot_volume_size_in_gbs = var.boot_volume_size_in_gbs
+  }
+
+  launch_options {
+    is_pv_encryption_in_transit_enabled = true
+  }
+
+  instance_options {
+    are_legacy_imds_endpoints_disabled = true
   }
 
   metadata = {
@@ -223,6 +398,14 @@ resource "oci_core_instance" "app" {
     boot_volume_size_in_gbs = var.boot_volume_size_in_gbs
   }
 
+  launch_options {
+    is_pv_encryption_in_transit_enabled = true
+  }
+
+  instance_options {
+    are_legacy_imds_endpoints_disabled = true
+  }
+
   metadata = {
     ssh_authorized_keys = trimspace(file(pathexpand(var.ssh_public_key_path)))
     user_data           = base64encode(file("${path.module}/cloud-init.yaml"))
@@ -232,6 +415,7 @@ resource "oci_core_instance" "app" {
 }
 
 resource "oci_core_volume" "postgres_data" {
+  #checkov:skip=CKV_OCI_3:OCI Vault CMK requires paid KMS resources beyond Always Free scope; OCI Block Volumes are encrypted at rest with Oracle-managed keys
   count               = var.deployment_mode == "ampere_single" ? 1 : 0
   availability_domain = local.ad_name
   compartment_id      = var.compartment_ocid
@@ -249,9 +433,26 @@ resource "oci_core_volume_attachment" "postgres_data" {
 }
 
 resource "oci_objectstorage_bucket" "backups" {
-  compartment_id = var.compartment_ocid
-  namespace      = data.oci_objectstorage_namespace.ns.namespace
-  name           = "${var.project_name}-backups"
-  access_type    = "NoPublicAccess"
-  storage_tier   = "Standard"
+  #checkov:skip=CKV_OCI_9:OCI Vault CMK requires paid KMS resources beyond Always Free scope; bucket uses Oracle-managed encryption at rest plus client-side AES-256-CBC backup encryption
+  compartment_id        = var.compartment_ocid
+  namespace             = data.oci_objectstorage_namespace.ns.namespace
+  name                  = "${var.project_name}-backups"
+  access_type           = "NoPublicAccess"
+  storage_tier          = "Standard"
+  versioning            = "Enabled"
+  object_events_enabled = true
+}
+
+resource "oci_objectstorage_object_lifecycle_policy" "backups_retention" {
+  namespace = data.oci_objectstorage_namespace.ns.namespace
+  bucket    = oci_objectstorage_bucket.backups.name
+
+  rules {
+    action      = "DELETE"
+    is_enabled  = true
+    name        = "expire-old-backup-versions"
+    target      = "previous-object-versions"
+    time_amount = 30
+    time_unit   = "DAYS"
+  }
 }

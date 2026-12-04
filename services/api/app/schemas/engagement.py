@@ -9,9 +9,9 @@ from app.schemas.search import PlatformName
 
 
 class ClickoutRequest(BaseModel):
-    canonical_restaurant_id: str
+    canonical_restaurant_id: str = Field(min_length=1, max_length=64)
     platform: PlatformName
-    estimated_total_cents: int = Field(default=0, ge=0)
+    estimated_total_cents: int = Field(default=0, ge=0, le=100_000_000)
 
 
 class ClickoutResponse(BaseModel):
@@ -22,7 +22,7 @@ class ClickoutResponse(BaseModel):
 
 
 class FavoriteCreateRequest(BaseModel):
-    canonical_restaurant_id: str
+    canonical_restaurant_id: str = Field(min_length=1, max_length=64)
 
 
 class FavoriteItemDTO(BaseModel):
@@ -42,15 +42,15 @@ class SearchHistoryDTO(BaseModel):
 
 
 class PriceAlertCreateRequest(BaseModel):
-    canonical_restaurant_id: str
-    canonical_menu_item_id: str | None = None
+    canonical_restaurant_id: str = Field(min_length=1, max_length=64)
+    canonical_menu_item_id: str | None = Field(default=None, min_length=1, max_length=64)
     alert_type: Literal["price_drop", "free_delivery"]
-    target_value_cents: int = Field(default=0, ge=0)
+    target_value_cents: int = Field(default=0, ge=0, le=100_000_000)
 
 
 class PriceAlertUpdateRequest(BaseModel):
     is_active: bool | None = None
-    target_value_cents: int | None = Field(default=None, ge=0)
+    target_value_cents: int | None = Field(default=None, ge=0, le=100_000_000)
 
 
 class PriceAlertDTO(BaseModel):

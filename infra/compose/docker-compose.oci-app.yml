@@ -2,8 +2,17 @@
 # Executa Caddy HTTPS + FastAPI + Worker conectando à VM de Dados via IP privado da VCN
 services:
   caddy:
-    image: caddy:2-alpine
+    image: caddy:2.11.9-alpine
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=32m
     ports:
       - "80:80"
       - "443:443"
@@ -16,9 +25,16 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:2019/config/"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     deploy:
       resources:
         limits:
+          cpus: "0.50"
           memory: 128M
 
   api:
@@ -26,11 +42,18 @@ services:
       context: ../..
       dockerfile: infra/docker/api.Dockerfile
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=64m
     env_file:
       - ../../.env
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${DATA_VM_PRIVATE_IP}:5432/${POSTGRES_DB}
-      REDIS_URL: redis://${DATA_VM_PRIVATE_IP}:6379/0
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${DATA_VM_PRIVATE_IP:-10.0.1.10}:5432/${POSTGRES_DB}
+      REDIS_URL: redis://${DATA_VM_PRIVATE_IP:-10.0.1.10}:6379/0
       FCM_SERVICE_ACCOUNT_PATH: ${FCM_SERVICE_ACCOUNT_PATH:-/run/secrets/fcm-service-account.json}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8000/health/ready"]
@@ -43,6 +66,7 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "1.50"
           memory: 450M
 
   worker:
@@ -50,21 +74,35 @@ services:
       context: ../..
       dockerfile: infra/docker/api.Dockerfile
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=32m
     env_file:
       - ../../.env
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${DATA_VM_PRIVATE_IP}:5432/${POSTGRES_DB}
-      REDIS_URL: redis://${DATA_VM_PRIVATE_IP}:6379/0
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${DATA_VM_PRIVATE_IP:-10.0.1.10}:5432/${POSTGRES_DB}
+      REDIS_URL: redis://${DATA_VM_PRIVATE_IP:-10.0.1.10}:6379/0
       FCM_SERVICE_ACCOUNT_PATH: ${FCM_SERVICE_ACCOUNT_PATH:-/run/secrets/fcm-service-account.json}
     volumes:
       - ${FCM_LOCAL_SECRETS_DIR:-../docker/secrets}:/run/secrets:ro
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import pathlib; assert 'alerts_worker' in pathlib.Path('/proc/1/cmdline').read_text()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     command: ["python", "-m", "app.worker.alerts_worker"]
     deploy:
       resources:
         limits:
+          cpus: "0.50"
           memory: 256M
 
 volumes:

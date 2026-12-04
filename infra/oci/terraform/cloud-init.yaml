@@ -1,5 +1,6 @@
 #cloud-config
 package_update: true
+package_upgrade: true
 packages:
   - ca-certificates
   - curl
@@ -8,10 +9,24 @@ packages:
   - git
   - jq
   - iptables-persistent
+  - unattended-upgrades
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-hardening.conf
+    owner: root:root
+    permissions: "0644"
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PubkeyAuthentication yes
+      X11Forwarding no
+      MaxAuthTries 3
 
 runcmd:
   - |
     set -eu
+    systemctl reload ssh || systemctl reload sshd || true
     # Instala Docker Engine + Docker Compose plugin (ARM64)
     if ! command -v docker >/dev/null 2>&1; then
       install -m 0755 -d /etc/apt/keyrings
@@ -42,7 +57,7 @@ runcmd:
       sleep 2
     done
 
-    mkdir -p /data/postgres
+    mkdir -p /data/postgres /data/backups
     if [ -b "$DEVICE" ]; then
       if ! blkid "$DEVICE" >/dev/null 2>&1; then
         mkfs.ext4 -F "$DEVICE"
@@ -55,3 +70,4 @@ runcmd:
     fi
     chown 999:999 /data/postgres
     chmod 700 /data/postgres
+    chmod 700 /data/backups
