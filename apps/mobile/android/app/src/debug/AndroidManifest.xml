@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Temporário apenas em debug para testar a API OCI via IP HTTP (129.80.133.67). -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

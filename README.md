@@ -98,6 +98,10 @@ flutter run --dart-define=API_BASE_URL=http://localhost:8000
 
 # iOS Simulator conectado à API OCI (macOS / Apple Silicon)
 flutter run -d "iPhone 18 Pro" --dart-define=API_BASE_URL=http://129.80.133.67
+
+# Android Emulator ARM64 conectado à API OCI (macOS / Apple Silicon)
+flutter emulators --launch ComparaFood_Pixel_8
+flutter run -d emulator-5554 --dart-define=API_BASE_URL=http://129.80.133.67
 ```
 
 ---

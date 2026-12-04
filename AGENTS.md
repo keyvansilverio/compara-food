@@ -24,5 +24,6 @@ Aplicativo mobile (**Android e iOS em Flutter**) para comparação de delivery e
 - **Mobile (`apps/mobile`):**
   - Validado com `flutter pub get`, `flutter analyze` (`No issues found!`) e `flutter test` (`6` testes passando).
   - iOS (Mac mini M4 / Apple Silicon): Xcode `27.2` + CocoaPods `1.17.0`; build validado com `flutter build ios --simulator --debug --dart-define=API_BASE_URL=http://129.80.133.67` e execução ao vivo no simulador `iPhone 18 Pro` (`flutter run -d "iPhone 18 Pro" --dart-define=API_BASE_URL=http://129.80.133.67`).
+  - Android (Mac mini M4 / Apple Silicon): OpenJDK `21.0.13.1` + Android SDK API `36` (`~/Library/Android/sdk`, `build-tools;36.0.0`, `emulator` `37.3.10.0`, AVD ARM64 `ComparaFood_Pixel_8`); build validado com `flutter build apk --debug --dart-define=API_BASE_URL=http://129.80.133.67` e execução ao vivo em `emulator-5554` (`flutter run -d emulator-5554 --dart-define=API_BASE_URL=http://129.80.133.67`).
 - **Infra (`infra/`):**
   - Compose local (`infra/compose/docker-compose.yml`), produção OCI (`infra/compose/docker-compose.oci.yml`) e scripts em `infra/oci/` (`bootstrap-vm.sh`, `backup-postgres.sh`, `smoke-test.sh`).
