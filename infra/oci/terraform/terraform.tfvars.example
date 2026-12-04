@@ -5,13 +5,14 @@ auth_type                 = "SecurityToken"
 deployment_mode           = "micro_dual"
 availability_domain_index = 1
 
-# Em micro_dual: 50 GB (App) + 50 GB (Data) + 90 GB (Block Volume) = 190 GB <= 200 GB Always Free
-boot_volume_size_in_gbs = 50
-data_volume_size_in_gbs = 90
+# Em micro_dual (2 volumes totais <= 200 GB Always Free): 100 GB (Data) + 50 GB (App) = 150 GB
+boot_volume_size_in_gbs      = 50
+data_boot_volume_size_in_gbs = 100
 
 # Caso use deployment_mode = "ampere_single":
-instance_ocpus         = 2
-instance_memory_in_gbs = 12
+instance_ocpus          = 2
+instance_memory_in_gbs  = 12
+data_volume_size_in_gbs = 100
 
 ssh_public_key_path = "~/.ssh/id_ed25519.pub"
 ssh_allowed_cidr    = "0.0.0.0/0"

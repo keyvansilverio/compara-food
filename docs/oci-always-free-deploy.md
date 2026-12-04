@@ -12,7 +12,7 @@ Este guia descreve como provisionar e publicar o backend do **Compara Food** com
 
 ## 2. Provisionamento Automatizado (OCI CLI + Terraform em `us-ashburn-1`)
 O repositório inclui a stack Terraform Always Free em [`infra/oci/terraform`](../infra/oci/terraform/main.tf) com suporte a dois modos:
-- `micro_dual` (padrão, recomendado quando `VM.Standard.A1.Flex` estiver sem capacidade na região): **2x `VM.Standard.E2.1.Micro`** no `AD-2` (`data-vm` com PostGIS + Redis e Block Volume 90 GB em `/data/postgres`; `app-vm` com Caddy + API + Worker, 50 + 50 + 90 = 190 GB <= 200 GB Always Free).
+- `micro_dual` (padrão, recomendado quando `VM.Standard.A1.Flex` estiver sem capacidade na região): **2x `VM.Standard.E2.1.Micro`** no `AD-2` (`data-vm` com PostGIS + Redis e Boot Volume 100 GB armazenando `/data/postgres`; `app-vm` com Caddy + API + Worker e Boot Volume 50 GB; total = 2 volumes / 150 GB <= 200 GB Always Free).
 - `ampere_single`: **1x `VM.Standard.A1.Flex`** (2 a 4 OCPUs / 12 a 24 GB RAM ARM64) rodando `docker-compose.oci.yml`.
 
 1. Autentique no navegador na sua Home Region (ex.: `us-ashburn-1`):

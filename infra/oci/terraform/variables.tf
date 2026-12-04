@@ -57,15 +57,21 @@ variable "instance_memory_in_gbs" {
 }
 
 variable "boot_volume_size_in_gbs" {
-  description = "Tamanho do Boot Volume por VM em GB (mínimo 50 GB)"
+  description = "Tamanho do Boot Volume da app-vm (ou VM única) em GB (mínimo 50 GB)"
   type        = number
   default     = 50
 }
 
-variable "data_volume_size_in_gbs" {
-  description = "Tamanho do Block Volume /data/postgres em GB (em micro_dual: 50 + 50 + 90 = 190 GB <= 200 GB Always Free)"
+variable "data_boot_volume_size_in_gbs" {
+  description = "Tamanho do Boot Volume da data-vm em GB no modo micro_dual (100 + 50 = 150 GB <= 200 GB Always Free)"
   type        = number
-  default     = 90
+  default     = 100
+}
+
+variable "data_volume_size_in_gbs" {
+  description = "Tamanho do Block Volume dedicado /data/postgres em GB quando deployment_mode = ampere_single"
+  type        = number
+  default     = 100
 }
 
 variable "ssh_public_key_path" {

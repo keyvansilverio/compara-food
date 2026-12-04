@@ -160,7 +160,7 @@ resource "oci_core_instance" "data_micro" {
   source_details {
     source_type             = "image"
     source_id               = data.oci_core_images.ubuntu_amd64.images[0].id
-    boot_volume_size_in_gbs = var.boot_volume_size_in_gbs
+    boot_volume_size_in_gbs = var.data_boot_volume_size_in_gbs
   }
 
   metadata = {
@@ -232,6 +232,7 @@ resource "oci_core_instance" "app" {
 }
 
 resource "oci_core_volume" "postgres_data" {
+  count               = var.deployment_mode == "ampere_single" ? 1 : 0
   availability_domain = local.ad_name
   compartment_id      = var.compartment_ocid
   display_name        = "${var.project_name}-postgres-data"
@@ -240,9 +241,10 @@ resource "oci_core_volume" "postgres_data" {
 }
 
 resource "oci_core_volume_attachment" "postgres_data" {
+  count           = var.deployment_mode == "ampere_single" ? 1 : 0
   attachment_type = "paravirtualized"
-  instance_id     = var.deployment_mode == "micro_dual" ? oci_core_instance.data_micro[0].id : oci_core_instance.app[0].id
-  volume_id       = oci_core_volume.postgres_data.id
+  instance_id     = oci_core_instance.app[0].id
+  volume_id       = oci_core_volume.postgres_data[0].id
   device          = "/dev/oracleoci/oraclevdb"
 }
 
