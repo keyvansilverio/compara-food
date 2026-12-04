@@ -2,6 +2,8 @@
 
 Este guia descreve como provisionar e publicar o backend do **Compara Food** com custo zero dentro das cotas **Always Free** da OCI.
 
+![Arquitetura de Infraestrutura OCI Always Free](infra-architecture.svg)
+
 ## 1. Pré-requisitos na Conta OCI
 - Crie a conta selecionando como **Home Region** a região mais próxima do público de São Paulo (ex.: `sa-saopaulo-1` ou `sa-vinhedo-1`). *Recursos Always Free só existem na Home Region.*
 - **Recursos que serão utilizados (todos Always Free):**

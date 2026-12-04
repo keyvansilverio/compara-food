@@ -46,7 +46,9 @@ flowchart TB
     Mobile -.->|POST /v1/clickout| Apps
 ```
 
-### Topologia OCI Always Free (`infra/oci/terraform`)
+### Topologia e Arquitetura de Infraestrutura (OCI Always Free)
+
+![Arquitetura de Infraestrutura OCI Always Free](docs/infra-architecture.svg)
 
 | Modo Terraform (`deployment_mode`) | Recursos Provisionados | Uso Always Free |
 | :--- | :--- | :--- |

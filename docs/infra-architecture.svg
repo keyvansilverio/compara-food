@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-coral" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E23744"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Fundo -->
+  <rect width="1200" height="780" fill="#F8FAFC"/>
+
+  <!-- Cabeçalho -->
+  <rect x="28" y="20" width="1144" height="64" rx="14" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#shadow)"/>
+  <rect x="44" y="34" width="36" height="36" rx="10" fill="#0F172A"/>
+  <text x="62" y="57" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">OCI</text>
+  <text x="94" y="47" fill="#0F172A" font-size="20" font-weight="800">Compara Food — Arquitetura de Infraestrutura (OCI Always Free)</text>
+  <text x="94" y="68" fill="#64748B" font-size="12.5">Topologia Dual Micro (us-ashburn-1 · US-ASHBURN-AD-2) · Rede VCN Isolada · Terraform IaC + CI/CD</text>
+
+  <!-- Camada Externa (Esquerda) -->
+  <g filter="url(#shadow)">
+    <rect x="28" y="106" width="244" height="156" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <rect x="28" y="106" width="244" height="34" rx="14" fill="#E23744"/>
+    <rect x="28" y="126" width="244" height="14" fill="#E23744"/>
+    <text x="150" y="128" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">Tráfego Público (Internet)</text>
+  </g>
+  <text x="150" y="162" text-anchor="middle" fill="#0F172A" font-size="12.5" font-weight="700">Clientes Flutter &amp; Smoke Tests</text>
+  <rect x="46" y="176" width="208" height="28" rx="7" fill="#FFF1F2" stroke="#FECDD3"/>
+  <text x="150" y="194" text-anchor="middle" fill="#BE123C" font-size="11.5" font-weight="700">TCP 80 (HTTP) · TCP 443 (HTTPS)</text>
+  <text x="150" y="224" text-anchor="middle" fill="#64748B" font-size="10.5">Outbound Always Free: até 10 TB/mês</text>
+  <text x="150" y="242" text-anchor="middle" fill="#64748B" font-size="10.5">TLS automático via Caddy ACME</text>
+
+  <g filter="url(#shadow)">
+    <rect x="28" y="282" width="244" height="150" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <rect x="28" y="282" width="244" height="34" rx="14" fill="#334155"/>
+    <rect x="28" y="302" width="244" height="14" fill="#334155"/>
+    <text x="150" y="304" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">Administração &amp; Deploy</text>
+  </g>
+  <text x="150" y="338" text-anchor="middle" fill="#0F172A" font-size="12.5" font-weight="700">SSH + Chave Ed25519</text>
+  <rect x="46" y="350" width="208" height="26" rx="7" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="150" y="367" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700">TCP 22 (app-vm &amp; data-vm)</text>
+  <text x="150" y="396" text-anchor="middle" fill="#64748B" font-size="10.5">Deploy via git archive + Docker</text>
+  <text x="150" y="414" text-anchor="middle" fill="#64748B" font-size="10.5">infra/oci/smoke-test.sh</text>
+
+  <g filter="url(#shadow)">
+    <rect x="28" y="452" width="244" height="222" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <rect x="28" y="452" width="244" height="34" rx="14" fill="#7C3AED"/>
+    <rect x="28" y="472" width="244" height="14" fill="#7C3AED"/>
+    <text x="150" y="474" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">IaC &amp; CI/CD (GitHub)</text>
+  </g>
+  <rect x="44" y="498" width="212" height="72" rx="9" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <text x="150" y="518" text-anchor="middle" fill="#5B21B6" font-size="12" font-weight="800">Terraform (infra/oci/terraform)</text>
+  <text x="150" y="536" text-anchor="middle" fill="#475569" font-size="10.5">OCI Provider ~> 6.0 · SecurityToken</text>
+  <text x="150" y="553" text-anchor="middle" fill="#475569" font-size="10.5">Provisiona VCN, VMs, Cloud-Init, Bucket</text>
+
+  <rect x="44" y="582" width="212" height="76" rx="9" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="150" y="602" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="800">GitHub Actions (.github/workflows)</text>
+  <text x="150" y="620" text-anchor="middle" fill="#475569" font-size="10.5">Ruff + Pytest (10) · Flutter Test (6)</text>
+  <text x="150" y="637" text-anchor="middle" fill="#475569" font-size="10.5">Build multi-arch: linux/arm64 + amd64</text>
+
+  <!-- Container Principal OCI Region + VCN -->
+  <rect x="312" y="106" width="860" height="568" rx="18" fill="#FFFFFF" stroke="#64748B" stroke-dasharray="6,4" filter="url(#shadow)"/>
+  <rect x="328" y="120" width="828" height="38" rx="10" fill="#0F172A"/>
+  <text x="742" y="144" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800">Oracle Cloud Infrastructure · Home Region: us-ashburn-1 · VCN: compara-food-vcn (10.0.0.0/16)</text>
+
+  <!-- Barra de Rede: IGW + Route Table + Security List -->
+  <rect x="332" y="170" width="250" height="58" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="457" y="193" text-anchor="middle" fill="#1D4ED8" font-size="12.5" font-weight="800">Internet Gateway (IGW)</text>
+  <text x="457" y="211" text-anchor="middle" fill="#1E40AF" font-size="10.5">Route Table: 0.0.0.0/0 → IGW</text>
+
+  <rect x="598" y="170" width="554" height="58" rx="10" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="875" y="192" text-anchor="middle" fill="#B91C1C" font-size="12.5" font-weight="800">Security List Pública (Firewall VCN)</text>
+  <text x="875" y="211" text-anchor="middle" fill="#7F1D1D" font-size="10.5">Ingress Público: TCP 80, 443, 22  |  Ingress Privado (10.0.1.0/24): TCP 5432 (PG), 6379 (Redis)</text>
+
+  <!-- Subnet 10.0.1.0/24 -->
+  <rect x="332" y="244" width="820" height="316" rx="14" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="350" y="268" fill="#0F172A" font-size="12.5" font-weight="800">Subnet Pública: 10.0.1.0/24 · Availability Domain: AgCY:US-ASHBURN-AD-2</text>
+
+  <!-- VM 1: app-vm -->
+  <g filter="url(#shadow)">
+    <rect x="350" y="284" width="374" height="258" rx="14" fill="#FFFFFF" stroke="#E23744" stroke-width="1.6"/>
+    <rect x="350" y="284" width="374" height="38" rx="14" fill="#1E293B"/>
+    <rect x="350" y="308" width="374" height="14" fill="#1E293B"/>
+    <text x="366" y="308" fill="#FFFFFF" font-size="12.5" font-weight="800">VM 1 — compara-food-app-vm</text>
+    <text x="708" y="308" text-anchor="end" fill="#93C5FD" font-size="10.5" font-weight="700">10.0.1.145 (VCN)</text>
+  </g>
+  <text x="366" y="341" fill="#475569" font-size="11" font-weight="600">VM.Standard.E2.1.Micro · 1 GB RAM + 2 GB Swap · Boot 50 GB</text>
+  <text x="366" y="357" fill="#64748B" font-size="10.5">Ubuntu 24.04 x86_64 · iptables: 80, 443, 22 · docker-compose.oci-app.yml</text>
+
+  <!-- Containers dentro da app-vm -->
+  <rect x="366" y="372" width="106" height="152" rx="10" fill="#F0F9FF" stroke="#38BDF8"/>
+  <text x="419" y="394" text-anchor="middle" fill="#0369A1" font-size="12.5" font-weight="800">Caddy 2</text>
+  <text x="419" y="412" text-anchor="middle" fill="#475569" font-size="10">Limit: 128M</text>
+  <rect x="376" y="426" width="86" height="22" rx="5" fill="#E0F2FE"/>
+  <text x="419" y="441" text-anchor="middle" fill="#0369A1" font-size="10" font-weight="700">:80 / :443</text>
+  <text x="419" y="468" text-anchor="middle" fill="#64748B" font-size="9.5">TLS / Reverse</text>
+  <text x="419" y="482" text-anchor="middle" fill="#64748B" font-size="9.5">Proxy → api</text>
+  <text x="419" y="502" text-anchor="middle" fill="#0284C7" font-size="9.5" font-weight="700">depends_on:</text>
+  <text x="419" y="514" text-anchor="middle" fill="#0284C7" font-size="9.5">api healthy</text>
+
+  <rect x="484" y="372" width="118" height="152" rx="10" fill="#FFF1F2" stroke="#FB7185"/>
+  <text x="543" y="394" text-anchor="middle" fill="#BE123C" font-size="12.5" font-weight="800">FastAPI API</text>
+  <text x="543" y="412" text-anchor="middle" fill="#475569" font-size="10">Limit: 450M · 2w</text>
+  <rect x="494" y="426" width="98" height="22" rx="5" fill="#FFE4E6"/>
+  <text x="543" y="441" text-anchor="middle" fill="#9F1239" font-size="10" font-weight="700">:8000 interno</text>
+  <text x="543" y="468" text-anchor="middle" fill="#64748B" font-size="9.5">alembic upgrade</text>
+  <text x="543" y="482" text-anchor="middle" fill="#64748B" font-size="9.5">/health/ready</text>
+  <text x="543" y="496" text-anchor="middle" fill="#64748B" font-size="9.5">REST /v1/*</text>
+
+  <rect x="614" y="372" width="94" height="152" rx="10" fill="#FFFBEB" stroke="#FBBF24"/>
+  <text x="661" y="394" text-anchor="middle" fill="#B45309" font-size="12" font-weight="800">Worker</text>
+  <text x="661" y="412" text-anchor="middle" fill="#475569" font-size="10">Limit: 256M</text>
+  <rect x="622" y="426" width="78" height="22" rx="5" fill="#FEF3C7"/>
+  <text x="661" y="441" text-anchor="middle" fill="#92400E" font-size="9.5" font-weight="700">Alerts 300s</text>
+  <text x="661" y="468" text-anchor="middle" fill="#64748B" font-size="9.5">FCM HTTP v1</text>
+  <text x="661" y="482" text-anchor="middle" fill="#64748B" font-size="9.5">/run/secrets</text>
+  <text x="661" y="496" text-anchor="middle" fill="#64748B" font-size="9.5">Heartbeat</text>
+
+  <!-- VM 2: data-vm -->
+  <g filter="url(#shadow)">
+    <rect x="782" y="284" width="352" height="258" rx="14" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6"/>
+    <rect x="782" y="284" width="352" height="38" rx="14" fill="#1E293B"/>
+    <rect x="782" y="308" width="352" height="14" fill="#1E293B"/>
+    <text x="798" y="308" fill="#FFFFFF" font-size="12.5" font-weight="800">VM 2 — compara-food-data-vm</text>
+    <text x="1118" y="308" text-anchor="end" fill="#93C5FD" font-size="10.5" font-weight="700">10.0.1.130 (VCN)</text>
+  </g>
+  <text x="798" y="341" fill="#475569" font-size="11" font-weight="600">VM.Standard.E2.1.Micro · 1 GB RAM + 2 GB Swap · Boot 100 GB</text>
+  <text x="798" y="357" fill="#64748B" font-size="10.5">iptables: 5432/6379 ← 10.0.1.0/24 (bloqueado p/ Internet)</text>
+
+  <!-- Containers dentro da data-vm -->
+  <rect x="798" y="372" width="166" height="152" rx="10" fill="#EFF6FF" stroke="#60A5FA"/>
+  <text x="881" y="394" text-anchor="middle" fill="#1D4ED8" font-size="12.5" font-weight="800">PostgreSQL 16</text>
+  <text x="881" y="410" text-anchor="middle" fill="#1D4ED8" font-size="11" font-weight="700">+ PostGIS 3 + pg_trgm</text>
+  <text x="881" y="427" text-anchor="middle" fill="#475569" font-size="10">Limit: 600M · shared 128M</text>
+  <rect x="812" y="438" width="138" height="22" rx="5" fill="#DBEAFE"/>
+  <text x="881" y="453" text-anchor="middle" fill="#1E40AF" font-size="10" font-weight="700">:5432 privada VCN</text>
+  <text x="881" y="478" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="600">/data/postgres (UID 999)</text>
+  <text x="881" y="494" text-anchor="middle" fill="#64748B" font-size="9.5">PGDATA=.../pgdata</text>
+  <text x="881" y="510" text-anchor="middle" fill="#64748B" font-size="9.5">Índice GIST + GIN</text>
+
+  <rect x="976" y="372" width="142" height="152" rx="10" fill="#FEF2F2" stroke="#F87171"/>
+  <text x="1047" y="394" text-anchor="middle" fill="#B91C1C" font-size="12.5" font-weight="800">Redis 7</text>
+  <text x="1047" y="412" text-anchor="middle" fill="#475569" font-size="10">Limit: 160M</text>
+  <rect x="988" y="426" width="118" height="22" rx="5" fill="#FEE2E2"/>
+  <text x="1047" y="441" text-anchor="middle" fill="#991B1B" font-size="10" font-weight="700">:6379 privada VCN</text>
+  <text x="1047" y="468" text-anchor="middle" fill="#64748B" font-size="9.5">maxmemory 128mb</text>
+  <text x="1047" y="482" text-anchor="middle" fill="#64748B" font-size="9.5">appendonly yes</text>
+  <text x="1047" y="496" text-anchor="middle" fill="#64748B" font-size="9.5">allkeys-lru</text>
+
+  <!-- Linha Inferior dentro da OCI: Object Storage Backup + Alternativa Ampere A1 -->
+  <rect x="332" y="576" width="446" height="82" rx="12" fill="#ECFDF5" stroke="#16A34A"/>
+  <text x="555" y="600" text-anchor="middle" fill="#166534" font-size="13" font-weight="800">OCI Object Storage — Bucket Privado: compara-food-backups</text>
+  <text x="555" y="620" text-anchor="middle" fill="#15803D" font-size="11">backup-postgres.sh: pg_dump | gzip | openssl AES-256-CBC → oci os object put</text>
+  <text x="555" y="638" text-anchor="middle" fill="#15803D" font-size="10.5">Retenção local de 14 dias · Cota Always Free: 20 GB / 50.000 req/mês</text>
+
+  <rect x="794" y="576" width="358" height="82" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="973" y="600" text-anchor="middle" fill="#0F172A" font-size="12.5" font-weight="800">Topologia Opcional: ampere_single</text>
+  <text x="973" y="620" text-anchor="middle" fill="#475569" font-size="11">1x VM.Standard.A1.Flex (2–4 OCPUs / 12–24 GB RAM)</text>
+  <text x="973" y="638" text-anchor="middle" fill="#64748B" font-size="10.5">docker-compose.oci.yml + Block Volume 100 GB</text>
+
+  <!-- Setas de conexão -->
+  <!-- Internet -> IGW -->
+  <line x1="272" y1="184" x2="328" y2="196" stroke="#E23744" stroke-width="2.4" marker-end="url(#arrow-coral)"/>
+  <!-- IGW -> Caddy -->
+  <line x1="419" y1="228" x2="419" y2="368" stroke="#E23744" stroke-width="2.2" marker-end="url(#arrow-coral)"/>
+  <!-- Caddy -> API -->
+  <line x1="472" y1="440" x2="480" y2="440" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- SSH -> app-vm / data-vm -->
+  <line x1="272" y1="358" x2="346" y2="358" stroke="#475569" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <!-- App VM <-> Data VM privada -->
+  <line x1="724" y1="418" x2="778" y2="418" stroke="#2563EB" stroke-width="2.6" marker-end="url(#arrow-blue)"/>
+  <rect x="726" y="388" width="54" height="24" rx="5" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="753" y="399" text-anchor="middle" fill="#1D4ED8" font-size="8.5" font-weight="800">5432</text>
+  <text x="753" y="409" text-anchor="middle" fill="#B91C1C" font-size="8.5" font-weight="800">6379</text>
+
+  <!-- Data VM -> Object Storage -->
+  <line x1="881" y1="524" x2="782" y2="612" stroke="#16A34A" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-green)"/>
+
+  <!-- Terraform -> VCN -->
+  <line x1="272" y1="534" x2="308" y2="534" stroke="#7C3AED" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+  <!-- Barra de Rodapé: Resumo Always Free -->
+  <rect x="28" y="694" width="1144" height="62" rx="14" fill="#0F172A" filter="url(#shadow)"/>
+  <text x="56" y="721" fill="#94A3B8" font-size="11" font-weight="700">COTAS ALWAYS FREE UTILIZADAS</text>
+  <text x="56" y="741" fill="#FFFFFF" font-size="13" font-weight="800">Compute: 2 / 2 Micro VMs (E2.1.Micro)  ·  Storage: 150 / 200 GB (100 GB Data + 50 GB App)  ·  Object Storage: 20 GB  ·  Saída: 10 TB/mês  ·  Custo: R$ 0,00</text>
+</svg>
