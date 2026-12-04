@@ -53,4 +53,5 @@ runcmd:
       fi
       mount -a
     fi
+    chown 999:999 /data/postgres
     chmod 700 /data/postgres

@@ -42,6 +42,7 @@ runcmd:
     done
     netfilter-persistent save || true
 
-    # Diretório persistente do PostgreSQL no Boot Volume de 100 GB
+    # Diretório persistente do PostgreSQL no Boot Volume de 100 GB (UID 999 = postgres no container)
     mkdir -p /data/postgres
+    chown 999:999 /data/postgres
     chmod 700 /data/postgres

@@ -61,8 +61,8 @@ Se `FCM_ENABLED=false`, o worker continua rodando normalmente e registra os disp
 
 ## 4. Subindo e Validando a Stack de Produção
 ```bash
-docker compose -f infra/compose/docker-compose.oci.yml up -d --build
-docker compose -f infra/compose/docker-compose.oci.yml exec api python -m app.seed.run_seed
+docker compose --env-file .env -f infra/compose/docker-compose.oci.yml up -d --build
+docker compose --env-file .env -f infra/compose/docker-compose.oci.yml exec api python -m app.seed.run_seed
 ./infra/oci/smoke-test.sh "https://${DOMAIN_NAME}"
 ```
 
