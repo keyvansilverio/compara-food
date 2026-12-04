@@ -3,9 +3,9 @@ region              = "us-ashburn-1"
 config_file_profile = "compara-food"
 auth_type           = "SecurityToken"
 
-# Limites máximos Always Free em Ampere A1: 4 OCPUs e 24 GB RAM
-instance_ocpus         = 4
-instance_memory_in_gbs = 24
+# Always Free Ampere A1: 2 OCPUs e 12 GB RAM (algumas contas permitem até 4 OCPUs / 24 GB)
+instance_ocpus         = 2
+instance_memory_in_gbs = 12
 
 # Soma boot (50 GB) + dados (100 GB) = 150 GB (limite Always Free: 200 GB)
 boot_volume_size_in_gbs = 50

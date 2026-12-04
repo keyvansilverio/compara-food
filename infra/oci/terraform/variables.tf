@@ -34,15 +34,15 @@ variable "availability_domain_index" {
 }
 
 variable "instance_ocpus" {
-  description = "Quantidade de OCPUs Ampere A1 (Always Free permite até 4 OCPUs totais)"
+  description = "Quantidade de OCPUs Ampere A1 (Always Free: 2 a 4 OCPUs dependendo da cota da conta)"
   type        = number
-  default     = 4
+  default     = 2
 }
 
 variable "instance_memory_in_gbs" {
-  description = "Memória RAM em GB para Ampere A1 (Always Free permite até 24 GB totais)"
+  description = "Memória RAM em GB para Ampere A1 (Always Free: 12 a 24 GB dependendo da cota da conta)"
   type        = number
-  default     = 24
+  default     = 12
 }
 
 variable "boot_volume_size_in_gbs" {
