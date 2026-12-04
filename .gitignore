@@ -24,6 +24,10 @@ apps/mobile/ios/Flutter/Generated.xcconfig
 apps/mobile/ios/Flutter/flutter_export_environment.sh
 apps/mobile/ios/Runner/GeneratedPluginRegistrant.h
 apps/mobile/ios/Runner/GeneratedPluginRegistrant.m
+apps/mobile/ios/**/xcuserdata/
+apps/mobile/ios/Flutter/App.framework
+apps/mobile/ios/Flutter/Flutter.framework
+apps/mobile/ios/Flutter/Flutter.podspec
 apps/mobile/android/.gradle/
 apps/mobile/android/local.properties
 apps/mobile/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java

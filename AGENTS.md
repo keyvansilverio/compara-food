@@ -23,5 +23,6 @@ Aplicativo mobile (**Android e iOS em Flutter**) para comparação de delivery e
   - Migração e seed: `alembic upgrade head && python -m app.seed.run_seed`
 - **Mobile (`apps/mobile`):**
   - Validado com `flutter pub get`, `flutter analyze` (`No issues found!`) e `flutter test` (`6` testes passando).
+  - iOS (Mac mini M4 / Apple Silicon): Xcode `27.2` + CocoaPods `1.17.0`; build validado com `flutter build ios --simulator --debug --dart-define=API_BASE_URL=http://129.80.133.67` e execução ao vivo no simulador `iPhone 18 Pro` (`flutter run -d "iPhone 18 Pro" --dart-define=API_BASE_URL=http://129.80.133.67`).
 - **Infra (`infra/`):**
   - Compose local (`infra/compose/docker-compose.yml`), produção OCI (`infra/compose/docker-compose.oci.yml`) e scripts em `infra/oci/` (`bootstrap-vm.sh`, `backup-postgres.sh`, `smoke-test.sh`).

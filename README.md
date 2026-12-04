@@ -95,6 +95,9 @@ flutter pub get
 flutter analyze
 flutter test
 flutter run --dart-define=API_BASE_URL=http://localhost:8000
+
+# iOS Simulator conectado à API OCI (macOS / Apple Silicon)
+flutter run -d "iPhone 18 Pro" --dart-define=API_BASE_URL=http://129.80.133.67
 ```
 
 ---
