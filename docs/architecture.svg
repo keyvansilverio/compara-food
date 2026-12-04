@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-coral" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E23744"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Fundo -->
+  <rect width="1200" height="740" fill="#F8FAFC"/>
+
+  <!-- Cabeçalho -->
+  <rect x="28" y="20" width="1144" height="64" rx="14" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#shadow)"/>
+  <circle cx="62" cy="52" r="18" fill="#E23744"/>
+  <text x="62" y="57" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">CF</text>
+  <text x="94" y="47" fill="#0F172A" font-size="20" font-weight="800">Compara Food — Arquitetura de Referência (v1.0)</text>
+  <text x="94" y="68" fill="#64748B" font-size="12.5">Comparador de Delivery em São Paulo (iFood · 99 Food · Keeta) · Flutter + FastAPI + PostGIS + Redis · OCI Always Free</text>
+
+  <!-- Coluna 1: App Mobile Flutter -->
+  <g filter="url(#shadow)">
+    <rect x="28" y="108" width="276" height="420" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <rect x="28" y="108" width="276" height="44" rx="16" fill="#E23744"/>
+    <rect x="28" y="136" width="276" height="16" fill="#E23744"/>
+    <text x="166" y="135" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">App Mobile (Flutter)</text>
+  </g>
+  <text x="166" y="172" text-anchor="middle" fill="#64748B" font-size="11.5" font-weight="600">Android &amp; iOS · UI estilo Toastr</text>
+
+  <rect x="46" y="186" width="240" height="58" rx="10" fill="#FFF1F2" stroke="#FECDD3"/>
+  <text x="60" y="208" fill="#0F172A" font-size="12.5" font-weight="700">Busca &amp; Descoberta SP</text>
+  <text x="60" y="226" fill="#64748B" font-size="11">CEP/bairros SP, categorias e carrossel</text>
+
+  <rect x="46" y="256" width="240" height="58" rx="10" fill="#FFF1F2" stroke="#FECDD3"/>
+  <text x="60" y="278" fill="#0F172A" font-size="12.5" font-weight="700">Cardápio &amp; Carrinho</text>
+  <text x="60" y="296" fill="#64748B" font-size="11">Preços lado a lado e total com taxas</text>
+
+  <rect x="46" y="326" width="240" height="58" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="60" y="348" fill="#0F172A" font-size="12.5" font-weight="700">Favoritos, Alertas &amp; Conta</text>
+  <text x="60" y="366" fill="#64748B" font-size="11">Guest-first JWT, upgrade e LGPD</text>
+
+  <rect x="46" y="396" width="240" height="52" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="166" y="418" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">Riverpod + GoRouter + Dio</text>
+  <text x="166" y="435" text-anchor="middle" fill="#64748B" font-size="10.5">SharedPreferences · url_launcher</text>
+
+  <rect x="46" y="460" width="240" height="50" rx="10" fill="#ECFDF5" stroke="#86EFAC"/>
+  <text x="166" y="481" text-anchor="middle" fill="#166534" font-size="11.5" font-weight="700">Valores sempre em centavos (int)</text>
+  <text x="166" y="498" text-anchor="middle" fill="#15803D" font-size="10.5">Transparência: subtotal + frete + serviço</text>
+
+  <!-- Container OCI Always Free -->
+  <rect x="348" y="108" width="560" height="604" rx="18" fill="#FFFFFF" stroke="#94A3B8" stroke-dasharray="6,4" filter="url(#shadow)"/>
+  <rect x="364" y="122" width="528" height="36" rx="10" fill="#0F172A"/>
+  <text x="628" y="145" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800">Oracle Cloud Infrastructure (OCI) · Always Free · us-ashburn-1</text>
+  <text x="628" y="176" text-anchor="middle" fill="#64748B" font-size="11.5" font-weight="600">VCN 10.0.0.0/16 · Subnet Pública 10.0.1.0/24 · Provisionamento Terraform + Cloud-Init</text>
+
+  <!-- VM 1: app-vm -->
+  <rect x="368" y="192" width="520" height="226" rx="14" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="368" y="192" width="520" height="32" rx="14" fill="#1E293B"/>
+  <rect x="368" y="210" width="520" height="14" fill="#1E293B"/>
+  <text x="384" y="213" fill="#FFFFFF" font-size="12" font-weight="700">VM 1 — app-vm (VM.Standard.E2.1.Micro · 50 GB · Portas 80/443 públicas)</text>
+
+  <!-- Caddy -->
+  <rect x="384" y="238" width="122" height="162" rx="10" fill="#FFFFFF" stroke="#0EA5E9"/>
+  <text x="445" y="262" text-anchor="middle" fill="#0284C7" font-size="13" font-weight="800">Caddy 2</text>
+  <text x="445" y="280" text-anchor="middle" fill="#64748B" font-size="10.5">Reverse Proxy</text>
+  <text x="445" y="296" text-anchor="middle" fill="#64748B" font-size="10.5">TLS / Let's Encrypt</text>
+  <rect x="396" y="312" width="98" height="24" rx="6" fill="#E0F2FE"/>
+  <text x="445" y="328" text-anchor="middle" fill="#0369A1" font-size="10.5" font-weight="700">:80 / :443 HTTPS</text>
+  <text x="445" y="358" text-anchor="middle" fill="#64748B" font-size="10">Gzip + Zstd</text>
+  <text x="445" y="374" text-anchor="middle" fill="#64748B" font-size="10">Healthcheck /ready</text>
+
+  <!-- FastAPI API -->
+  <rect x="524" y="238" width="186" height="162" rx="10" fill="#FFFFFF" stroke="#E23744"/>
+  <text x="617" y="262" text-anchor="middle" fill="#E23744" font-size="13" font-weight="800">FastAPI API</text>
+  <text x="617" y="279" text-anchor="middle" fill="#64748B" font-size="10.5">Python 3.12 · Uvicorn (2w)</text>
+  <rect x="536" y="292" width="162" height="22" rx="5" fill="#FFF1F2"/>
+  <text x="617" y="307" text-anchor="middle" fill="#0F172A" font-size="10.5">/v1/auth · /v1/addresses</text>
+  <rect x="536" y="320" width="162" height="22" rx="5" fill="#FFF1F2"/>
+  <text x="617" y="335" text-anchor="middle" fill="#0F172A" font-size="10.5">/v1/search · /v1/cart/compare</text>
+  <rect x="536" y="348" width="162" height="22" rx="5" fill="#FFF1F2"/>
+  <text x="617" y="363" text-anchor="middle" fill="#0F172A" font-size="10.5">/v1/clickout · /v1/alerts</text>
+  <text x="617" y="389" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">Hub Conectores (asyncio)</text>
+
+  <!-- Worker -->
+  <rect x="728" y="238" width="144" height="162" rx="10" fill="#FFFFFF" stroke="#F59E0B"/>
+  <text x="800" y="262" text-anchor="middle" fill="#D97706" font-size="13" font-weight="800">Alerts Worker</text>
+  <text x="800" y="279" text-anchor="middle" fill="#64748B" font-size="10.5">Polling periódico</text>
+  <rect x="740" y="294" width="120" height="44" rx="6" fill="#FEF3C7"/>
+  <text x="800" y="313" text-anchor="middle" fill="#92400E" font-size="10.5" font-weight="700">Price Drop &amp;</text>
+  <text x="800" y="328" text-anchor="middle" fill="#92400E" font-size="10.5" font-weight="700">Free Delivery</text>
+  <text x="800" y="358" text-anchor="middle" fill="#64748B" font-size="10">Cooldown 6h</text>
+  <text x="800" y="374" text-anchor="middle" fill="#64748B" font-size="10">Higieniza tokens</text>
+  <text x="800" y="390" text-anchor="middle" fill="#64748B" font-size="10">Heartbeat Redis</text>
+
+  <!-- VM 2: data-vm -->
+  <rect x="368" y="446" width="520" height="156" rx="14" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="368" y="446" width="520" height="32" rx="14" fill="#1E293B"/>
+  <rect x="368" y="464" width="520" height="14" fill="#1E293B"/>
+  <text x="384" y="467" fill="#FFFFFF" font-size="12" font-weight="700">VM 2 — data-vm (VM.Standard.E2.1.Micro · 100 GB · Acesso restrito à VCN 10.0.1.0/24)</text>
+
+  <!-- PostgreSQL + PostGIS -->
+  <rect x="386" y="492" width="248" height="94" rx="10" fill="#FFFFFF" stroke="#2563EB"/>
+  <text x="510" y="514" text-anchor="middle" fill="#1D4ED8" font-size="13" font-weight="800">PostgreSQL 16 + PostGIS 3</text>
+  <text x="510" y="532" text-anchor="middle" fill="#64748B" font-size="10.5">pg_trgm · Índice GIST geográfico · Alembic</text>
+  <text x="510" y="550" text-anchor="middle" fill="#0F172A" font-size="10.5">Catálogo canônico SP · Sessões · Alertas</text>
+  <rect x="414" y="560" width="192" height="18" rx="4" fill="#EFF6FF"/>
+  <text x="510" y="573" text-anchor="middle" fill="#1E40AF" font-size="10" font-weight="700">:5432 privada · /data/postgres</text>
+
+  <!-- Redis -->
+  <rect x="652" y="492" width="220" height="94" rx="10" fill="#FFFFFF" stroke="#DC2626"/>
+  <text x="762" y="514" text-anchor="middle" fill="#B91C1C" font-size="13" font-weight="800">Redis 7 (Alpine)</text>
+  <text x="762" y="532" text-anchor="middle" fill="#64748B" font-size="10.5">Appendonly · 128 MB LRU</text>
+  <text x="762" y="550" text-anchor="middle" fill="#0F172A" font-size="10.5">Heartbeat Worker · Cache cotações</text>
+  <rect x="684" y="560" width="156" height="18" rx="4" fill="#FEF2F2"/>
+  <text x="762" y="573" text-anchor="middle" fill="#991B1B" font-size="10" font-weight="700">:6379 privada VCN</text>
+
+  <!-- Object Storage + Nota Ampere -->
+  <rect x="368" y="618" width="256" height="78" rx="12" fill="#ECFDF5" stroke="#16A34A"/>
+  <text x="496" y="642" text-anchor="middle" fill="#166534" font-size="12.5" font-weight="800">OCI Object Storage</text>
+  <text x="496" y="660" text-anchor="middle" fill="#15803D" font-size="11">Bucket privado: compara-food-backups</text>
+  <text x="496" y="677" text-anchor="middle" fill="#15803D" font-size="10.5">pg_dump diário criptografado (AES-256)</text>
+
+  <rect x="640" y="618" width="248" height="78" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="764" y="642" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="800">Modo Alternativo Terraform</text>
+  <text x="764" y="660" text-anchor="middle" fill="#475569" font-size="11">ampere_single (VM.Standard.A1.Flex)</text>
+  <text x="764" y="677" text-anchor="middle" fill="#64748B" font-size="10.5">Imagens multi-arch arm64 / amd64</text>
+
+  <!-- Coluna 3: Serviços Externos & Apps Destino -->
+  <g filter="url(#shadow)">
+    <rect x="944" y="108" width="228" height="176" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <rect x="944" y="108" width="228" height="38" rx="16" fill="#F59E0B"/>
+    <rect x="944" y="132" width="228" height="14" fill="#F59E0B"/>
+    <text x="1058" y="132" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">Notificações Push</text>
+  </g>
+  <text x="1058" y="168" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">Firebase Cloud Messaging</text>
+  <text x="1058" y="186" text-anchor="middle" fill="#64748B" font-size="11">API HTTP v1 (OAuth2 RS256)</text>
+  <rect x="962" y="202" width="192" height="62" rx="10" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="1058" y="222" text-anchor="middle" fill="#92400E" font-size="11" font-weight="700">Deep Link direto na rota</text>
+  <text x="1058" y="239" text-anchor="middle" fill="#B45309" font-size="10.5">/restaurant/{canonical_id}</text>
+  <text x="1058" y="254" text-anchor="middle" fill="#B45309" font-size="10">(Fallback simulado em dev)</text>
+
+  <g filter="url(#shadow)">
+    <rect x="944" y="310" width="228" height="236" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <rect x="944" y="310" width="228" height="38" rx="16" fill="#0F172A"/>
+    <rect x="944" y="334" width="228" height="14" fill="#0F172A"/>
+    <text x="1058" y="334" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">Apps Destino (Clickout)</text>
+  </g>
+  <rect x="962" y="366" width="192" height="44" rx="10" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="1058" y="386" text-anchor="middle" fill="#EA1D2C" font-size="13" font-weight="800">iFood</text>
+  <text x="1058" y="401" text-anchor="middle" fill="#64748B" font-size="10">ifood:// + fallback web</text>
+
+  <rect x="962" y="420" width="192" height="44" rx="10" fill="#FFF7ED" stroke="#FDBA74"/>
+  <text x="1058" y="440" text-anchor="middle" fill="#EA580C" font-size="13" font-weight="800">99 Food</text>
+  <text x="1058" y="455" text-anchor="middle" fill="#64748B" font-size="10">ninety9food:// + fallback web</text>
+
+  <rect x="962" y="474" width="192" height="44" rx="10" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="1058" y="494" text-anchor="middle" fill="#00A878" font-size="13" font-weight="800">Keeta</text>
+  <text x="1058" y="509" text-anchor="middle" fill="#64748B" font-size="10">keeta:// + fallback web</text>
+
+  <!-- Conectores & Setas -->
+  <!-- Mobile -> Caddy -->
+  <line x1="304" y1="290" x2="380" y2="290" stroke="#E23744" stroke-width="2.4" marker-end="url(#arrow-coral)"/>
+  <text x="342" y="280" text-anchor="middle" fill="#E23744" font-size="10.5" font-weight="700">HTTPS/REST</text>
+
+  <!-- Caddy -> FastAPI -->
+  <line x1="506" y1="318" x2="520" y2="318" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- FastAPI <-> PostGIS -->
+  <line x1="570" y1="400" x2="540" y2="488" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- FastAPI <-> Redis -->
+  <line x1="650" y1="400" x2="710" y2="488" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Worker <-> PostGIS / Redis -->
+  <line x1="765" y1="400" x2="600" y2="488" stroke="#475569" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <line x1="805" y1="400" x2="780" y2="488" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- PostGIS -> Object Storage -->
+  <line x1="496" y1="586" x2="496" y2="614" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Worker -> FCM -->
+  <line x1="872" y1="265" x2="940" y2="196" stroke="#D97706" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="908" y="218" text-anchor="middle" fill="#B45309" font-size="10" font-weight="700">HTTP v1</text>
+
+  <!-- FCM -> Mobile (curva por cima) -->
+  <path d="M 1058 108 C 1058 76, 166 76, 166 104" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="615" y="96" text-anchor="middle" fill="#B45309" font-size="10.5" font-weight="700">Push Notification (Alertas de Preço e Frete)</text>
+
+  <!-- Mobile -> Apps Destino (curva por baixo) -->
+  <path d="M 166 528 C 166 726, 1058 726, 1058 550" fill="none" stroke="#0F172A" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="980" y="644" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700">Deep Link / Web Fallback</text>
+  <text x="980" y="660" text-anchor="middle" fill="#64748B" font-size="10">(via POST /v1/clickout)</text>
+</svg>
