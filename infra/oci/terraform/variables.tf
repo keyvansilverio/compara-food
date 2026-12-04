@@ -27,38 +27,49 @@ variable "project_name" {
   default     = "compara-food"
 }
 
+variable "deployment_mode" {
+  description = "Topologia Always Free: micro_dual (2x VM.Standard.E2.1.Micro) ou ampere_single (1x VM.Standard.A1.Flex)"
+  type        = string
+  default     = "micro_dual"
+
+  validation {
+    condition     = contains(["micro_dual", "ampere_single"], var.deployment_mode)
+    error_message = "deployment_mode deve ser 'micro_dual' ou 'ampere_single'."
+  }
+}
+
 variable "availability_domain_index" {
   description = "Índice do Availability Domain na região (0, 1 ou 2)"
   type        = number
-  default     = 0
+  default     = 1
 }
 
 variable "instance_ocpus" {
-  description = "Quantidade de OCPUs Ampere A1 (Always Free: 2 a 4 OCPUs dependendo da cota da conta)"
+  description = "Quantidade de OCPUs Ampere A1 quando deployment_mode = ampere_single"
   type        = number
   default     = 2
 }
 
 variable "instance_memory_in_gbs" {
-  description = "Memória RAM em GB para Ampere A1 (Always Free: 12 a 24 GB dependendo da cota da conta)"
+  description = "Memória RAM em GB para Ampere A1 quando deployment_mode = ampere_single"
   type        = number
   default     = 12
 }
 
 variable "boot_volume_size_in_gbs" {
-  description = "Tamanho do Boot Volume em GB (mínimo 50 GB; somado ao bloco de dados <= 200 GB Always Free)"
+  description = "Tamanho do Boot Volume por VM em GB (mínimo 50 GB)"
   type        = number
   default     = 50
 }
 
 variable "data_volume_size_in_gbs" {
-  description = "Tamanho do Block Volume /data/postgres em GB (50 + 100 = 150 GB <= 200 GB Always Free)"
+  description = "Tamanho do Block Volume /data/postgres em GB (em micro_dual: 50 + 50 + 90 = 190 GB <= 200 GB Always Free)"
   type        = number
-  default     = 100
+  default     = 90
 }
 
 variable "ssh_public_key_path" {
-  description = "Caminho da chave pública SSH autorizada na VM"
+  description = "Caminho da chave pública SSH autorizada nas VMs"
   type        = string
   default     = "~/.ssh/id_ed25519.pub"
 }

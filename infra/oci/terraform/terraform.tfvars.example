@@ -1,15 +1,17 @@
-compartment_ocid    = "ocid1.tenancy.oc1..substitua_pelo_seu_compartment_ou_tenancy_ocid"
-region              = "us-ashburn-1"
-config_file_profile = "compara-food"
-auth_type           = "SecurityToken"
+compartment_ocid          = "ocid1.tenancy.oc1..substitua_pelo_seu_compartment_ou_tenancy_ocid"
+region                    = "us-ashburn-1"
+config_file_profile       = "compara-food"
+auth_type                 = "SecurityToken"
+deployment_mode           = "micro_dual"
+availability_domain_index = 1
 
-# Always Free Ampere A1: 2 OCPUs e 12 GB RAM (algumas contas permitem até 4 OCPUs / 24 GB)
+# Em micro_dual: 50 GB (App) + 50 GB (Data) + 90 GB (Block Volume) = 190 GB <= 200 GB Always Free
+boot_volume_size_in_gbs = 50
+data_volume_size_in_gbs = 90
+
+# Caso use deployment_mode = "ampere_single":
 instance_ocpus         = 2
 instance_memory_in_gbs = 12
-
-# Soma boot (50 GB) + dados (100 GB) = 150 GB (limite Always Free: 200 GB)
-boot_volume_size_in_gbs = 50
-data_volume_size_in_gbs = 100
 
 ssh_public_key_path = "~/.ssh/id_ed25519.pub"
 ssh_allowed_cidr    = "0.0.0.0/0"

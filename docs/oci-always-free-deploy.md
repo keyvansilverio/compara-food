@@ -11,7 +11,9 @@ Este guia descreve como provisionar e publicar o backend do **Compara Food** com
   - **Object Storage:** 1 bucket privado para backups criptografados do PostgreSQL (dentro dos 20 GB Always Free).
 
 ## 2. Provisionamento Automatizado (OCI CLI + Terraform em `us-ashburn-1`)
-O repositório inclui a stack Terraform Always Free em [`infra/oci/terraform`](../infra/oci/terraform/main.tf) (VCN, Security List, VM `VM.Standard.A1.Flex` 4 OCPUs / 24 GB RAM com Ubuntu 24.04 ARM64, Block Volume de 100 GB montado via `cloud-init` em `/data/postgres` e bucket privado no Object Storage).
+O repositório inclui a stack Terraform Always Free em [`infra/oci/terraform`](../infra/oci/terraform/main.tf) com suporte a dois modos:
+- `micro_dual` (padrão, recomendado quando `VM.Standard.A1.Flex` estiver sem capacidade na região): **2x `VM.Standard.E2.1.Micro`** no `AD-2` (`data-vm` com PostGIS + Redis e Block Volume 90 GB em `/data/postgres`; `app-vm` com Caddy + API + Worker, 50 + 50 + 90 = 190 GB <= 200 GB Always Free).
+- `ampere_single`: **1x `VM.Standard.A1.Flex`** (2 a 4 OCPUs / 12 a 24 GB RAM ARM64) rodando `docker-compose.oci.yml`.
 
 1. Autentique no navegador na sua Home Region (ex.: `us-ashburn-1`):
    ```bash
@@ -24,7 +26,7 @@ O repositório inclui a stack Terraform Always Free em [`infra/oci/terraform`](.
    terraform init
    terraform apply
    ```
-3. Conecte via SSH usando o output `ssh_command` e siga para a etapa 3 abaixo.
+3. No modo `micro_dual`, suba [`docker-compose.oci-data.yml`](../infra/compose/docker-compose.oci-data.yml) na `data-vm` e [`docker-compose.oci-app.yml`](../infra/compose/docker-compose.oci-app.yml) na `app-vm` (informando `DATA_VM_PRIVATE_IP` no `.env`). No modo `ampere_single`, conecte via SSH e siga para a etapa 3 abaixo.
 
 ## 3. Provisionamento Manual Alternativo da VM ARM64
 1. Crie uma VM Ubuntu 24.04 LTS (ARM64 / `aarch64`) com shape `VM.Standard.A1.Flex` (4 OCPUs, 24 GB RAM).
