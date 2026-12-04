@@ -14,6 +14,7 @@ Aplicativo mobile (**Android e iOS em Flutter**) para comparação de delivery e
 - **Push Notifications (FCM HTTP v1):** cliente em `services/api/app/services/push.py` consumido por `services/api/app/worker/alerts_worker.py` (modo simulado por padrão quando `FCM_ENABLED=false`).
 - **Compatibilidade OCI Always Free:** manter Dockerfiles compatíveis com `linux/arm64` (`VM.Standard.A1.Flex`), respeitando limites de memória e storage.
 - **Git e Commits:** após qualquer nova alteração validada no repositório, criar commit claro na branch atual (e executar `git push` quando o remote `origin` estiver conectado ao GitHub `https://github.com/keyvansilverio/compara-food`).
+- **Integrações Externas (One CLI):** o One CLI (`one`, instalado em `/opt/homebrew/bin/one`) está disponível nesta máquina para interagir com 1000+ plataformas de terceiros (Gmail, Slack, Shopify, HubSpot, Stripe, GitHub, etc.) via API. Sempre que for necessário interagir com serviços ou plataformas externas, utilizar a skill `one` e o workflow do CLI (`one list` → `one actions find` → `one actions execute`).
 
 ## Estado Atual e Comandos de Verificação
 - **Backend (`services/api`):**
