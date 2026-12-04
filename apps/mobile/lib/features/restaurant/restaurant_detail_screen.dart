@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
 import '../../core/deep_link_helper.dart';
+import '../../core/food_visuals.dart';
 import '../../core/formatters.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
@@ -21,13 +22,22 @@ class RestaurantDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen> {
+  final _dishSearchCtrl = TextEditingController();
+  String _dishQuery = '';
   bool _isFavorite = false;
   bool _checkedFavorite = false;
+  final Set<String> _expandedOffers = {};
 
   @override
   void initState() {
     super.initState();
     _loadFavoriteState();
+  }
+
+  @override
+  void dispose() {
+    _dishSearchCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadFavoriteState() async {
@@ -216,14 +226,20 @@ class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen>
     final cart = ref.watch(cartProvider);
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Cardápio Comparado'),
+        title: Text(
+          detailAsync.valueOrNull?.name ?? 'Cardápio Comparado',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+        ),
         actions: [
           IconButton(
             tooltip: _isFavorite ? 'Remover favorito' : 'Favoritar',
             icon: Icon(
               _isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: _isFavorite ? AppColors.ifood : null,
+              color: _isFavorite ? AppColors.primary : null,
             ),
             onPressed: _checkedFavorite ? _toggleFavorite : null,
           ),
@@ -239,10 +255,23 @@ class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen>
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text('Erro ao carregar restaurante: $err')),
         data: (detail) {
+          final queryNorm = _dishQuery.trim().toLowerCase();
+          final filteredItems = queryNorm.isEmpty
+              ? detail.menuItems
+              : detail.menuItems
+                  .where(
+                    (m) =>
+                        m.name.toLowerCase().contains(queryNorm) ||
+                        m.description.toLowerCase().contains(queryNorm) ||
+                        m.category.toLowerCase().contains(queryNorm),
+                  )
+                  .toList();
+
           final grouped = <String, List<MenuItemDetail>>{};
-          for (final item in detail.menuItems) {
+          for (final item in filteredItems) {
             grouped.putIfAbsent(item.category, () => []).add(item);
           }
+
           final cartQtyByItem = <String, int>{};
           if (cart.restaurantId == detail.canonicalId) {
             for (final line in cart.lines) {
@@ -250,218 +279,434 @@ class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen>
             }
           }
 
+          final fastest = detail.platforms.isNotEmpty
+              ? detail.platforms.reduce((a, b) => a.etaMinMinutes <= b.etaMinMinutes ? a : b)
+              : null;
+
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            padding: const EdgeInsets.only(bottom: 100),
             children: [
-              Text(
-                detail.name,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${detail.addressLine} · ${detail.distanceKm} km · ★ ${detail.avgRating}',
-                style: const TextStyle(color: AppColors.textMuted),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: detail.platforms.map((p) {
-                  final color = AppColors.forPlatform(p.platform);
-                  final syncedTime = p.lastSyncedAt != null
-                      ? '${p.lastSyncedAt!.toLocal().hour.toString().padLeft(2, '0')}:${p.lastSyncedAt!.toLocal().minute.toString().padLeft(2, '0')}'
-                      : null;
-                  return Expanded(
-                    child: Card(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () => openPlatformOrder(
-                          api: ref.read(apiClientProvider),
-                          canonicalRestaurantId: detail.canonicalId,
-                          platform: p.platform,
-                          estimatedTotalCents: p.deliveryFeeCents + p.serviceFeeCents,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(10),
+              // Card resumo do restaurante estilo Toastr
+              Container(
+                margin: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                AppColors.labelForPlatform(p.platform),
-                                style: TextStyle(fontWeight: FontWeight.w700, color: color),
+                                detail.name,
+                                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Entrega: ${p.deliveryFeeCents == 0 ? 'Grátis' : formatBrlFromCents(p.deliveryFeeCents)}',
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                              Text(
-                                'Mín: ${formatBrlFromCents(p.minOrderCents)}',
-                                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
-                              ),
-                              Text(
-                                '${p.etaMinMinutes}-${p.etaMaxMinutes} min',
-                                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
-                              ),
-                              if (syncedTime != null)
-                                Text(
-                                  'Cotação $syncedTime',
-                                  style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+                                '${fastest != null ? '${fastest.etaMinMinutes}-${fastest.etaMaxMinutes} MIN • ' : ''}${detail.neighborhood} • ${detail.distanceKm} km',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
                                 ),
+                              ),
                             ],
                           ),
                         ),
-                      ),
+                        const SizedBox(width: 10),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            RatingBadge(rating: detail.avgRating),
+                            const SizedBox(height: 3),
+                            Text(
+                              '${detail.platforms.length} plataformas',
+                              style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  );
-                }).toList(),
+                    const Divider(height: 18),
+                    Text(
+                      detail.cuisineTags.join(' • '),
+                      style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 16),
-              const Text(
-                'Cardápio comparado nas 3 plataformas',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+
+              // Ofertas das plataformas unificadas estilo "All the Offers Shown At Once"
+              Container(
+                color: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                child: Column(
+                  children: detail.platforms.map((p) {
+                    final color = AppColors.forPlatform(p.platform);
+                    final isExpanded = _expandedOffers.contains(p.platform);
+                    final offerHeadline = p.deliveryFeeCents == 0
+                        ? 'Entrega Grátis hoje'
+                        : (p.freeDeliveryOverCents != null
+                            ? 'Frete grátis acima de ${formatBrlFromCents(p.freeDeliveryOverCents!)}'
+                            : 'Entrega por ${formatBrlFromCents(p.deliveryFeeCents)}');
+                    final syncedTime = p.lastSyncedAt != null
+                        ? '${p.lastSyncedAt!.toLocal().hour.toString().padLeft(2, '0')}:${p.lastSyncedAt!.toLocal().minute.toString().padLeft(2, '0')}'
+                        : null;
+
+                    return Column(
+                      children: [
+                        InkWell(
+                          onTap: () => setState(() {
+                            if (isExpanded) {
+                              _expandedOffers.remove(p.platform);
+                            } else {
+                              _expandedOffers.add(p.platform);
+                            }
+                          }),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.primarySoft,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.percent, size: 13, color: AppColors.primary),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    offerHeadline,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  AppColors.labelForPlatform(p.platform),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12,
+                                    color: color,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                                  size: 18,
+                                  color: AppColors.textMuted,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (isExpanded)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(32, 0, 0, 10),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'Serviço ${formatBrlFromCents(p.serviceFeeCents)} · Mín ${formatBrlFromCents(p.minOrderCents)} · ${p.etaMinMinutes}-${p.etaMaxMinutes} min${syncedTime != null ? ' · Cotação $syncedTime' : ''}',
+                                    style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () => openPlatformOrder(
+                                    api: ref.read(apiClientProvider),
+                                    canonicalRestaurantId: detail.canonicalId,
+                                    platform: p.platform,
+                                    estimatedTotalCents: p.deliveryFeeCents + p.serviceFeeCents,
+                                  ),
+                                  child: const Text('Abrir', style: TextStyle(fontSize: 12)),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    );
+                  }).toList(),
+                ),
               ),
-              const SizedBox(height: 8),
+
+              // Campo "Buscar pratos..." local
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: TextField(
+                  controller: _dishSearchCtrl,
+                  onChanged: (val) => setState(() => _dishQuery = val),
+                  decoration: InputDecoration(
+                    hintText: 'Buscar pratos no cardápio...',
+                    hintStyle: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+                    prefixIcon: const Icon(Icons.search, color: AppColors.primary),
+                    suffixIcon: _dishQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              _dishSearchCtrl.clear();
+                              setState(() => _dishQuery = '');
+                            },
+                          )
+                        : null,
+                  ),
+                ),
+              ),
+
+              if (grouped.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: Text('Nenhum prato encontrado para essa busca.')),
+                ),
+
               ...grouped.entries.expand((entry) {
                 return [
                   Padding(
-                    padding: const EdgeInsets.only(top: 8, bottom: 6),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
                     child: Text(
                       entry.key.toUpperCase(),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 0.6,
+                        letterSpacing: 0.7,
                         color: AppColors.textMuted,
                       ),
                     ),
                   ),
                   ...entry.value.map((item) {
                     final qty = cartQtyByItem[item.canonicalItemId] ?? 0;
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+                    return Container(
+                      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: qty > 0 ? AppColors.primary.withValues(alpha: 0.5) : AppColors.border,
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        item.name,
-                                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-                                      ),
-                                      if (item.description.isNotEmpty) ...[
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          item.description,
-                                          style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-                                        ),
-                                      ],
-                                    ],
+                                Text(
+                                  item.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 15,
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                if (qty == 0)
-                                  FilledButton.tonal(
-                                    onPressed: () {
-                                      ref.read(cartProvider.notifier).addItem(
-                                            restaurantId: detail.canonicalId,
-                                            restaurantName: detail.name,
-                                            itemId: item.canonicalItemId,
-                                            itemName: item.name,
-                                          );
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(content: Text('${item.name} adicionado ao simulador')),
-                                      );
-                                    },
-                                    child: const Text('+ Simular'),
-                                  )
-                                else
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(Icons.remove_circle_outline),
-                                        onPressed: () => ref
-                                            .read(cartProvider.notifier)
-                                            .decrementItem(item.canonicalItemId),
-                                      ),
-                                      Text('$qty', style: const TextStyle(fontWeight: FontWeight.w800)),
-                                      IconButton(
-                                        icon: const Icon(Icons.add_circle_outline, color: AppColors.primary),
-                                        onPressed: () => ref.read(cartProvider.notifier).addItem(
-                                              restaurantId: detail.canonicalId,
-                                              restaurantName: detail.name,
-                                              itemId: item.canonicalItemId,
-                                              itemName: item.name,
-                                            ),
-                                      ),
-                                    ],
+                                if (item.description.isNotEmpty) ...[
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    item.description,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                                   ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 6,
-                              children: item.prices.map((pr) {
-                                final isBest = pr.platform == item.bestPlatform && pr.isAvailable;
-                                final color = AppColors.forPlatform(pr.platform);
-                                final hasPromo = pr.isAvailable &&
-                                    pr.promoPriceCents != null &&
-                                    pr.promoPriceCents! < pr.priceCents;
-                                return Chip(
-                                  side: BorderSide(color: isBest ? color : const Color(0xFFE2E8F0)),
-                                  backgroundColor: isBest ? color.withValues(alpha: 0.08) : Colors.white,
-                                  label: pr.isAvailable
-                                      ? Row(
-                                          mainAxisSize: MainAxisSize.min,
+                                ],
+                                const SizedBox(height: 10),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: item.prices.map((pr) {
+                                    final color = AppColors.forPlatform(pr.platform);
+                                    final isBest = pr.platform == item.bestPlatform && pr.isAvailable;
+                                    final hasPromo = pr.isAvailable &&
+                                        pr.promoPriceCents != null &&
+                                        pr.promoPriceCents! < pr.priceCents;
+                                    return Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(right: 6),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              '${AppColors.labelForPlatform(pr.platform)}: ',
+                                              AppColors.labelForPlatform(pr.platform),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: isBest ? FontWeight.w700 : FontWeight.w500,
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w800,
                                                 color: color,
                                               ),
                                             ),
-                                            if (hasPromo) ...[
+                                            if (pr.isAvailable) ...[
+                                              if (hasPromo)
+                                                Text(
+                                                  formatBrlFromCents(pr.priceCents),
+                                                  style: const TextStyle(
+                                                    fontSize: 10,
+                                                    decoration: TextDecoration.lineThrough,
+                                                    color: AppColors.textMuted,
+                                                  ),
+                                                ),
                                               Text(
-                                                formatBrlFromCents(pr.priceCents),
-                                                style: const TextStyle(
-                                                  fontSize: 11,
-                                                  decoration: TextDecoration.lineThrough,
-                                                  color: AppColors.textMuted,
+                                                formatBrlFromCents(pr.effectivePriceCents),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: isBest || hasPromo
+                                                      ? AppColors.primary
+                                                      : AppColors.textPrimary,
                                                 ),
                                               ),
-                                              const SizedBox(width: 4),
-                                            ],
-                                            Text(
-                                              formatBrlFromCents(pr.effectivePriceCents),
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: isBest ? FontWeight.w700 : FontWeight.w600,
-                                                color: color,
+                                              if (isBest || hasPromo) ...[
+                                                const SizedBox(height: 2),
+                                                CouponTag(label: hasPromo ? 'OFERTA' : 'MELHOR'),
+                                              ],
+                                            ] else
+                                              const Text(
+                                                'Indisp.',
+                                                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          SizedBox(
+                            width: 106,
+                            height: 108,
+                            child: Stack(
+                              alignment: Alignment.topCenter,
+                              children: [
+                                FoodThumbnail(
+                                  hint: '${item.category} ${item.name}',
+                                  imageUrl: item.imageUrl,
+                                  width: 104,
+                                  height: 90,
+                                  borderRadius: 14,
+                                ),
+                                Positioned(
+                                  bottom: 0,
+                                  child: qty == 0
+                                      ? Material(
+                                          elevation: 2,
+                                          borderRadius: BorderRadius.circular(10),
+                                          color: Colors.white,
+                                          child: InkWell(
+                                            borderRadius: BorderRadius.circular(10),
+                                            onTap: () {
+                                              ref.read(cartProvider.notifier).addItem(
+                                                    restaurantId: detail.canonicalId,
+                                                    restaurantName: detail.name,
+                                                    itemId: item.canonicalItemId,
+                                                    itemName: item.name,
+                                                  );
+                                            },
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                horizontal: 14,
+                                                vertical: 7,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(10),
+                                                border: Border.all(
+                                                  color: AppColors.primary.withValues(alpha: 0.45),
+                                                ),
+                                              ),
+                                              child: const Text(
+                                                'ADICIONAR',
+                                                style: TextStyle(
+                                                  color: AppColors.primary,
+                                                  fontWeight: FontWeight.w800,
+                                                  fontSize: 11.5,
+                                                ),
                                               ),
                                             ),
-                                          ],
+                                          ),
                                         )
-                                      : Text(
-                                          '${AppColors.labelForPlatform(pr.platform)}: Indisponível',
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.textMuted,
+                                      : Material(
+                                          elevation: 2,
+                                          borderRadius: BorderRadius.circular(10),
+                                          color: Colors.white,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(10),
+                                              border: Border.all(color: AppColors.primary),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                InkWell(
+                                                  onTap: () => ref
+                                                      .read(cartProvider.notifier)
+                                                      .decrementItem(item.canonicalItemId),
+                                                  child: const Padding(
+                                                    padding: EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 6,
+                                                    ),
+                                                    child: Text(
+                                                      '−',
+                                                      style: TextStyle(
+                                                        color: AppColors.primary,
+                                                        fontWeight: FontWeight.w800,
+                                                        fontSize: 15,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                Text(
+                                                  '$qty',
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.w800,
+                                                    fontSize: 13,
+                                                  ),
+                                                ),
+                                                InkWell(
+                                                  onTap: () => ref.read(cartProvider.notifier).addItem(
+                                                        restaurantId: detail.canonicalId,
+                                                        restaurantName: detail.name,
+                                                        itemId: item.canonicalItemId,
+                                                        itemName: item.name,
+                                                      ),
+                                                  child: const Padding(
+                                                    padding: EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 6,
+                                                    ),
+                                                    child: Text(
+                                                      '+',
+                                                      style: TextStyle(
+                                                        color: AppColors.primary,
+                                                        fontWeight: FontWeight.w800,
+                                                        fontSize: 15,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
-                                );
-                              }).toList(),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     );
                   }),
@@ -473,16 +718,32 @@ class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen>
       ),
       bottomNavigationBar: cart.totalItems > 0
           ? SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: FilledButton.icon(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(top: BorderSide(color: AppColors.border)),
+                ),
+                child: FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: () => context.push('/cart'),
-                  icon: const Icon(Icons.calculate_outlined),
-                  label: Text('Ver comparativo do carrinho (${cart.totalItems})'),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.calculate_outlined, size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '${cart.totalItems} ${cart.totalItems == 1 ? 'item' : 'itens'} no simulador',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      const Text('Ver comparativo →', style: TextStyle(fontWeight: FontWeight.w800)),
+                    ],
+                  ),
                 ),
               ),
             )

@@ -4,26 +4,40 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
 import '../../core/deep_link_helper.dart';
+import '../../core/food_visuals.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import 'cart_provider.dart';
 
-class CartSimulatorScreen extends ConsumerWidget {
+class CartSimulatorScreen extends ConsumerStatefulWidget {
   const CartSimulatorScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CartSimulatorScreen> createState() => _CartSimulatorScreenState();
+}
+
+class _CartSimulatorScreenState extends ConsumerState<CartSimulatorScreen> {
+  final Set<String> _expandedPlatforms = {};
+
+  @override
+  Widget build(BuildContext context) {
     final cart = ref.watch(cartProvider);
     final comparisonAsync = ref.watch(cartComparisonProvider);
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Simulador de Carrinho'),
+        title: Text(
+          cart.restaurantName ?? 'Simulador de Carrinho',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+        ),
         actions: [
           if (cart.lines.isNotEmpty)
             TextButton(
               onPressed: () => ref.read(cartProvider.notifier).clear(),
-              child: const Text('Limpar'),
+              child: const Text('Limpar', style: TextStyle(color: AppColors.primary)),
             ),
         ],
       ),
@@ -40,39 +54,104 @@ class CartSimulatorScreen extends ConsumerWidget {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(
-                  cart.restaurantName ?? '',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 8),
-                ...cart.lines.map(
-                  (line) => ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(line.name),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.remove_circle_outline),
-                          onPressed: () => ref.read(cartProvider.notifier).decrementItem(line.canonicalItemId),
+                // Card branco superior com os itens selecionados (estilo Toastr Imagem 5)
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'ITENS DO CARRINHO',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                          color: AppColors.textMuted,
                         ),
-                        Text('${line.quantity}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                        IconButton(
-                          icon: const Icon(Icons.add_circle_outline),
-                          onPressed: () => ref.read(cartProvider.notifier).addItem(
-                                restaurantId: cart.restaurantId!,
-                                restaurantName: cart.restaurantName!,
-                                itemId: line.canonicalItemId,
-                                itemName: line.name,
+                      ),
+                      const SizedBox(height: 8),
+                      ...cart.lines.map(
+                        (line) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  line.name,
+                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                                ),
                               ),
+                              const SizedBox(width: 8),
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: AppColors.border),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    InkWell(
+                                      onTap: () => ref
+                                          .read(cartProvider.notifier)
+                                          .decrementItem(line.canonicalItemId),
+                                      child: const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                        child: Text(
+                                          '−',
+                                          style: TextStyle(
+                                            color: AppColors.success,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      '${line.quantity}',
+                                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                                    ),
+                                    InkWell(
+                                      onTap: () => ref.read(cartProvider.notifier).addItem(
+                                            restaurantId: cart.restaurantId!,
+                                            restaurantName: cart.restaurantName!,
+                                            itemId: line.canonicalItemId,
+                                            itemName: line.name,
+                                          ),
+                                      child: const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                        child: Text(
+                                          '+',
+                                          style: TextStyle(
+                                            color: AppColors.success,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-                const Divider(height: 24),
+                const SizedBox(height: 14),
                 comparisonAsync.when(
-                  loading: () => const Center(child: CircularProgressIndicator()),
+                  loading: () => const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: CircularProgressIndicator(),
+                    ),
+                  ),
                   error: (err, _) => Text('Erro ao simular carrinho: $err'),
                   data: (result) {
                     if (result == null) return const SizedBox.shrink();
@@ -85,124 +164,190 @@ class CartSimulatorScreen extends ConsumerWidget {
                             padding: const EdgeInsets.all(14),
                             margin: const EdgeInsets.only(bottom: 14),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFECFDF5),
+                              color: AppColors.successSoft,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.primary),
+                              border: Border.all(color: AppColors.success),
                             ),
-                            child: Text(
-                              'Economize até ${formatBrlFromCents(result.potentialSavingsCents)} pedindo no ${AppColors.labelForPlatform(result.bestPlatform!)}!',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
-                              ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.savings_outlined, color: AppColors.success, size: 20),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Economize até ${formatBrlFromCents(result.potentialSavingsCents)} pedindo no ${AppColors.labelForPlatform(result.bestPlatform!)}!',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.success,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ...result.platforms.map((p) {
                           final color = AppColors.forPlatform(p.platform);
                           final missingMinCents = p.minOrderCents - p.subtotalCents;
-                          return Card(
+                          final isExpanded = _expandedPlatforms.contains(p.platform);
+
+                          return Container(
                             margin: const EdgeInsets.only(bottom: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              side: BorderSide(
-                                color: p.isCheapest ? color : const Color(0xFFE2E8F0),
-                                width: p.isCheapest ? 2 : 1,
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: p.isCheapest ? color : AppColors.border,
+                                width: p.isCheapest ? 1.8 : 1,
                               ),
                             ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text(
-                                        AppColors.labelForPlatform(p.platform),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      AppColors.labelForPlatform(p.platform),
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800,
+                                        color: color,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Text(
+                                      formatBrlFromCents(p.totalCents),
+                                      style: const TextStyle(
+                                        fontSize: 19,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      p.freeDeliveryApplied ? Icons.local_offer : Icons.delivery_dining,
+                                      size: 15,
+                                      color: p.freeDeliveryApplied ? AppColors.success : AppColors.textMuted,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        p.freeDeliveryApplied
+                                            ? 'Frete grátis aplicado'
+                                            : 'Entrega ${formatBrlFromCents(p.deliveryFeeCents)} · Serviço ${formatBrlFromCents(p.serviceFeeCents)}',
                                         style: TextStyle(
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.w800,
-                                          color: color,
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: p.freeDeliveryApplied
+                                              ? AppColors.success
+                                              : AppColors.textMuted,
                                         ),
                                       ),
-                                      const Spacer(),
-                                      if (p.isCheapest) const Chip(label: Text('Menor Total')),
-                                      if (p.isFastest)
-                                        const Padding(
-                                          padding: EdgeInsets.only(left: 6),
-                                          child: Chip(label: Text('Mais Rápido')),
-                                        ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  _PriceLine('Subtotal', formatBrlFromCents(p.subtotalCents)),
-                                  _PriceLine(
-                                    'Entrega',
-                                    p.freeDeliveryApplied
-                                        ? 'Grátis (meta atingida)'
-                                        : formatBrlFromCents(p.deliveryFeeCents),
-                                  ),
-                                  _PriceLine('Taxa de serviço', formatBrlFromCents(p.serviceFeeCents)),
-                                  const Divider(height: 16),
-                                  _PriceLine(
-                                    'Total estimado',
-                                    formatBrlFromCents(p.totalCents),
-                                    bold: true,
-                                  ),
+                                    ),
+                                    if (p.isCheapest)
+                                      const CouponTag(label: 'MENOR TOTAL')
+                                    else if (p.isFastest)
+                                      const CouponTag(label: 'MAIS RÁPIDO', color: AppColors.textMuted),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${cart.totalItems} ${cart.totalItems == 1 ? 'item' : 'itens'} · ${p.etaMinMinutes}-${p.etaMaxMinutes} min',
+                                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                                ),
+                                if (!p.meetsMinOrder && p.subtotalCents > 0 && missingMinCents > 0) ...[
                                   const SizedBox(height: 6),
                                   Text(
-                                    'Prazo: ${p.etaMinMinutes}-${p.etaMaxMinutes} min · Pedido mínimo: ${formatBrlFromCents(p.minOrderCents)}',
-                                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-                                  ),
-                                  if (!p.meetsMinOrder && p.subtotalCents > 0 && missingMinCents > 0) ...[
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      'Falta ${formatBrlFromCents(missingMinCents)} para atingir o pedido mínimo',
-                                      style: const TextStyle(
-                                        color: Color(0xFFB45309),
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                  if (!p.allItemsAvailable) ...[
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      'Indisponível nesta plataforma: ${p.missingItemNames.join(', ')}',
-                                      style: const TextStyle(
-                                        color: Color(0xFFB91C1C),
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                  const SizedBox(height: 12),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: FilledButton(
-                                      style: FilledButton.styleFrom(backgroundColor: color),
-                                      onPressed: p.allItemsAvailable
-                                          ? () async {
-                                              try {
-                                                await openPlatformOrder(
-                                                  api: ref.read(apiClientProvider),
-                                                  canonicalRestaurantId: result.canonicalRestaurantId,
-                                                  platform: p.platform,
-                                                  estimatedTotalCents: p.totalCents,
-                                                );
-                                              } catch (err) {
-                                                if (context.mounted) {
-                                                  ScaffoldMessenger.of(context).showSnackBar(
-                                                    SnackBar(content: Text('Não foi possível abrir o app: $err')),
-                                                  );
-                                                }
-                                              }
-                                            }
-                                          : null,
-                                      child: Text('Pedir no ${AppColors.labelForPlatform(p.platform)}'),
+                                    'Falta ${formatBrlFromCents(missingMinCents)} para atingir o pedido mínimo (${formatBrlFromCents(p.minOrderCents)})',
+                                    style: const TextStyle(
+                                      color: Color(0xFFB45309),
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12,
                                     ),
                                   ),
                                 ],
-                              ),
+                                if (!p.allItemsAvailable) ...[
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'Indisponível nesta plataforma: ${p.missingItemNames.join(', ')}',
+                                    style: const TextStyle(
+                                      color: Color(0xFFB91C1C),
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                                if (isExpanded) ...[
+                                  const Divider(height: 18),
+                                  _PriceLine('Subtotal dos pratos', formatBrlFromCents(p.subtotalCents)),
+                                  _PriceLine(
+                                    'Entrega',
+                                    p.freeDeliveryApplied
+                                        ? 'Grátis'
+                                        : formatBrlFromCents(p.deliveryFeeCents),
+                                  ),
+                                  _PriceLine('Taxa de serviço', formatBrlFromCents(p.serviceFeeCents)),
+                                  _PriceLine('Pedido mínimo', formatBrlFromCents(p.minOrderCents)),
+                                ],
+                                const SizedBox(height: 12),
+                                Row(
+                                  children: [
+                                    TextButton.icon(
+                                      onPressed: () => setState(() {
+                                        if (isExpanded) {
+                                          _expandedPlatforms.remove(p.platform);
+                                        } else {
+                                          _expandedPlatforms.add(p.platform);
+                                        }
+                                      }),
+                                      icon: Icon(
+                                        isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Detalhes'),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: FilledButton(
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: color,
+                                          padding: const EdgeInsets.symmetric(vertical: 13),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                        ),
+                                        onPressed: p.allItemsAvailable
+                                            ? () async {
+                                                try {
+                                                  await openPlatformOrder(
+                                                    api: ref.read(apiClientProvider),
+                                                    canonicalRestaurantId: result.canonicalRestaurantId,
+                                                    platform: p.platform,
+                                                    estimatedTotalCents: p.totalCents,
+                                                  );
+                                                } catch (err) {
+                                                  if (context.mounted) {
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      SnackBar(
+                                                        content: Text('Não foi possível abrir o app: $err'),
+                                                      ),
+                                                    );
+                                                  }
+                                                }
+                                              }
+                                            : null,
+                                        child: Text(
+                                          'Pedir no ${AppColors.labelForPlatform(p.platform)} →',
+                                          style: const TextStyle(fontWeight: FontWeight.w800),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           );
                         }),
@@ -223,23 +368,21 @@ class CartSimulatorScreen extends ConsumerWidget {
 }
 
 class _PriceLine extends StatelessWidget {
-  const _PriceLine(this.label, this.value, {this.bold = false});
+  const _PriceLine(this.label, this.value);
 
   final String label;
   final String value;
-  final bool bold;
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontWeight: bold ? FontWeight.w800 : FontWeight.w400,
-      fontSize: bold ? 16 : 14,
-    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [Text(label, style: style), Text(value, style: style)],
+        children: [
+          Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+          Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        ],
       ),
     );
   }

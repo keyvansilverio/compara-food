@@ -5,6 +5,7 @@ import 'package:compara_food/core/models.dart';
 import 'package:compara_food/core/theme.dart';
 import 'package:compara_food/features/cart_simulator/cart_provider.dart';
 import 'package:compara_food/features/cart_simulator/cart_simulator_screen.dart';
+import 'package:compara_food/features/restaurant/restaurant_detail_screen.dart';
 import 'package:compara_food/features/search/search_provider.dart';
 import 'package:compara_food/features/search/search_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,7 +52,8 @@ void main() {
     expect(notifier.state.totalItems, 1);
   });
 
-  testWidgets('SearchScreen renderiza cards comparativos e banner degradado', (tester) async {
+  testWidgets('SearchScreen estilo Toastr renderiza categorias, banners, cards e aviso degradado',
+      (tester) async {
     const fakeResult = SearchResult(
       degradedPlatforms: ['99food'],
       restaurants: [
@@ -112,13 +114,111 @@ void main() {
 
     await tester.pumpAndSettle();
 
+    expect(find.text('O QUE VOCÊ QUER HOJE?'), findsOneWidget);
+    expect(find.text('TODOS OS RESTAURANTES'), findsOneWidget);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -350));
+    await tester.pumpAndSettle();
     expect(find.text('Izakaya Paulista'), findsOneWidget);
     expect(find.text('Patrocinado'), findsOneWidget);
-    expect(find.text('Mais barato'), findsOneWidget);
+    expect(find.text('MAIS BARATO'), findsOneWidget);
     expect(find.textContaining('Instabilidade temporária em 99 Food'), findsOneWidget);
   });
 
-  testWidgets('CartSimulatorScreen exibe economia e aviso de pedido mínimo', (tester) async {
+  testWidgets('RestaurantDetailScreen exibe ofertas, busca de pratos e stepper ADICIONAR',
+      (tester) async {
+    const fakeDetail = RestaurantDetail(
+      canonicalId: 'rest-pizza-1',
+      name: 'Cantina Jardins',
+      cuisineTags: ['Pizza', 'Italiana'],
+      neighborhood: 'Jardins',
+      addressLine: 'Rua Haddock Lobo, 500',
+      distanceKm: 1.1,
+      avgRating: 4.7,
+      platforms: [
+        PlatformSummary(
+          platform: 'keeta',
+          displayName: 'Cantina Jardins',
+          isOpen: true,
+          deliveryFeeCents: 0,
+          serviceFeeCents: 99,
+          minOrderCents: 2500,
+          etaMinMinutes: 20,
+          etaMaxMinutes: 30,
+          deepLinkUrl: 'keeta://store/pizza',
+          webFallbackUrl: 'https://mykeeta.com/pizza',
+        ),
+        PlatformSummary(
+          platform: 'ifood',
+          displayName: 'Cantina Jardins',
+          isOpen: true,
+          deliveryFeeCents: 690,
+          serviceFeeCents: 150,
+          minOrderCents: 3000,
+          freeDeliveryOverCents: 7000,
+          etaMinMinutes: 28,
+          etaMaxMinutes: 40,
+          deepLinkUrl: 'ifood://store/pizza',
+          webFallbackUrl: 'https://ifood.com.br/pizza',
+        ),
+      ],
+      menuItems: [
+        MenuItemDetail(
+          canonicalItemId: 'item-margherita',
+          name: 'Pizza Margherita Clássica',
+          description: 'Molho de tomate italiano, mozzarella e manjericão.',
+          category: 'Pizzas',
+          bestPlatform: 'keeta',
+          bestPriceCents: 4490,
+          prices: [
+            ItemPlatformPrice(
+              platform: 'keeta',
+              priceCents: 4990,
+              promoPriceCents: 4490,
+              effectivePriceCents: 4490,
+              isAvailable: true,
+            ),
+            ItemPlatformPrice(
+              platform: 'ifood',
+              priceCents: 5290,
+              effectivePriceCents: 5290,
+              isAvailable: true,
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final cartNotifier = CartNotifier();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          restaurantDetailProvider('rest-pizza-1').overrideWith((ref) async => fakeDetail),
+          cartProvider.overrideWith((ref) => cartNotifier),
+        ],
+        child: MaterialApp(
+          theme: buildComparaFoodTheme(),
+          home: const RestaurantDetailScreen(canonicalId: 'rest-pizza-1'),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cantina Jardins'), findsWidgets);
+    expect(find.text('Entrega Grátis hoje'), findsOneWidget);
+    expect(find.text('Pizza Margherita Clássica'), findsOneWidget);
+    expect(find.text('ADICIONAR'), findsOneWidget);
+
+    await tester.tap(find.text('ADICIONAR'));
+    await tester.pumpAndSettle();
+
+    expect(cartNotifier.state.totalItems, 1);
+    expect(find.text('Ver comparativo →'), findsOneWidget);
+  });
+
+  testWidgets('CartSimulatorScreen exibe economia, detalhes expansíveis e aviso de pedido mínimo',
+      (tester) async {
     final notifier = CartNotifier()
       ..addItem(
         restaurantId: 'rest-sp-1',
@@ -192,5 +292,10 @@ void main() {
     expect(find.textContaining('Economize até R\$'), findsOneWidget);
     expect(find.textContaining('para atingir o pedido mínimo'), findsOneWidget);
     expect(find.textContaining('Indisponível nesta plataforma: Batata Rústica'), findsOneWidget);
+    expect(find.text('Pedir no Keeta →'), findsOneWidget);
+
+    await tester.tap(find.text('Detalhes').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Subtotal dos pratos'), findsOneWidget);
   });
 }

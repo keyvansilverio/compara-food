@@ -22,6 +22,6 @@ Aplicativo mobile (**Android e iOS em Flutter**) para comparação de delivery e
   - Testes (`10` casos cobrindo auth/LGPD, endereços SP, busca, simulador de carrinho, clickout, favoritos, histórico, alertas e worker/push FCM): `.venv/bin/pytest -v`
   - Migração e seed: `alembic upgrade head && python -m app.seed.run_seed`
 - **Mobile (`apps/mobile`):**
-  - Validado com `flutter pub get`, `flutter analyze` (`No issues found!`) e `flutter test` (`5` testes passando).
+  - Validado com `flutter pub get`, `flutter analyze` (`No issues found!`) e `flutter test` (`6` testes passando).
 - **Infra (`infra/`):**
   - Compose local (`infra/compose/docker-compose.yml`), produção OCI (`infra/compose/docker-compose.oci.yml`) e scripts em `infra/oci/` (`bootstrap-vm.sh`, `backup-postgres.sh`, `smoke-test.sh`).

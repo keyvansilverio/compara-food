@@ -93,6 +93,7 @@ class RestaurantCard {
     required this.addressLine,
     required this.distanceKm,
     required this.avgRating,
+    this.imageUrl,
     required this.isSponsored,
     this.cheapestPlatform,
     this.fastestPlatform,
@@ -106,6 +107,7 @@ class RestaurantCard {
   final String addressLine;
   final double distanceKm;
   final double avgRating;
+  final String? imageUrl;
   final bool isSponsored;
   final String? cheapestPlatform;
   final String? fastestPlatform;
@@ -120,6 +122,7 @@ class RestaurantCard {
       addressLine: json['address_line'] as String,
       distanceKm: (json['distance_km'] as num).toDouble(),
       avgRating: (json['avg_rating'] as num).toDouble(),
+      imageUrl: json['image_url'] as String?,
       isSponsored: json['is_sponsored'] as bool? ?? false,
       cheapestPlatform: json['cheapest_platform'] as String?,
       fastestPlatform: json['fastest_platform'] as String?,
@@ -172,6 +175,7 @@ class MenuItemDetail {
     required this.name,
     required this.description,
     required this.category,
+    this.imageUrl,
     this.bestPlatform,
     this.bestPriceCents,
     required this.prices,
@@ -181,6 +185,7 @@ class MenuItemDetail {
   final String name;
   final String description;
   final String category;
+  final String? imageUrl;
   final String? bestPlatform;
   final int? bestPriceCents;
   final List<ItemPlatformPrice> prices;
@@ -191,6 +196,7 @@ class MenuItemDetail {
       name: json['name'] as String,
       description: json['description'] as String? ?? '',
       category: json['category'] as String,
+      imageUrl: json['image_url'] as String?,
       bestPlatform: json['best_platform'] as String?,
       bestPriceCents: json['best_price_cents'] as int?,
       prices: (json['prices'] as List)
@@ -209,6 +215,7 @@ class RestaurantDetail {
     required this.addressLine,
     required this.distanceKm,
     required this.avgRating,
+    this.imageUrl,
     required this.platforms,
     required this.menuItems,
   });
@@ -220,6 +227,7 @@ class RestaurantDetail {
   final String addressLine;
   final double distanceKm;
   final double avgRating;
+  final String? imageUrl;
   final List<PlatformSummary> platforms;
   final List<MenuItemDetail> menuItems;
 
@@ -232,6 +240,7 @@ class RestaurantDetail {
       addressLine: json['address_line'] as String,
       distanceKm: (json['distance_km'] as num).toDouble(),
       avgRating: (json['avg_rating'] as num).toDouble(),
+      imageUrl: json['image_url'] as String?,
       platforms: (json['platforms'] as List)
           .map((e) => PlatformSummary.fromJson(e as Map<String, dynamic>))
           .toList(),
